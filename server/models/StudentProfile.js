@@ -129,6 +129,10 @@ const studentProfileSchema = new mongoose.Schema(
         date: { type: Date, default: Date.now },
       },
     ],
+    roadmapProgress: {
+      type: mongoose.Schema.Types.Mixed,
+      default: {},
+    },
   },
   {
     timestamps: true,

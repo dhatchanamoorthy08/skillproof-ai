@@ -8,6 +8,7 @@ const Application = require('../models/Application');
 const { calculateJobReadinessIndex, calculateJobMatch } = require('../services/matching/hybridMatcher');
 const { normalizeSkill } = require('../services/matching/skillNormalizer');
 const { generateCareerRoadmap, evaluateInterviewAnswer } = require('../services/ai/llmService');
+const { getRoleRoadmap, calculateRoleRecommendations } = require('../services/roadmapService');
 const {
   fallbackPassport,
   fallbackPassports,
@@ -562,10 +563,104 @@ const getEvidenceList = async (req, res, next) => {
 // @access  Private (Student)
 const getRoadmap = async (req, res, next) => {
   try {
-    const targetRole = req.query.role || 'Full Stack Developer';
-    const currentSkills = ['React', 'Node.js', 'MongoDB', 'JavaScript'];
-    const roadmap = await generateCareerRoadmap(currentSkills, targetRole);
+    const targetRole = req.query.role || req.user?.targetRole || 'Full Stack Developer';
+
+    // 1. Fetch student's verified and claimed skills
+    let studentSkills = [];
+    if (mongoose.connection.readyState === 1) {
+      const passport = await SkillPassport.findOne({ student: req.user._id });
+      if (passport && passport.skills) {
+        studentSkills = passport.skills;
+      }
+    } else {
+      const activePassport = fallbackPassports[req.user._id] || fallbackPassport;
+      studentSkills = activePassport?.skills || fallbackSkills || [];
+    }
+
+    // 2. Fetch student's roadmap progress
+    let studentProgress = {};
+    if (mongoose.connection.readyState === 1) {
+      const profile = await StudentProfile.findOne({ user: req.user._id });
+      if (profile && profile.roadmapProgress) {
+        studentProgress = profile.roadmapProgress;
+      }
+    } else {
+      const activeProfile = fallbackStudentProfiles[req.user._id] || fallbackStudentProfile;
+      studentProgress = activeProfile?.roadmapProgress || {};
+    }
+
+    // 3. Retrieve role roadmap & calculate recommendations
+    const roleRoadmap = await getRoleRoadmap(targetRole);
+    const roadmap = calculateRoleRecommendations(roleRoadmap, studentSkills, studentProgress);
+
     res.json({ success: true, roadmap });
+  } catch (error) {
+    next(error);
+  }
+};
+
+// @desc    Update student career roadmap progress (toggle stage or step completion)
+// @route   POST /api/v1/students/me/roadmap/progress
+// @access  Private (Student)
+const updateRoadmapProgress = async (req, res, next) => {
+  try {
+    const { roleSlug, stageId, stepIndex, stepCompleted, stageCompleted } = req.body;
+    if (!roleSlug || !stageId) {
+      return res.status(400).json({ success: false, message: 'Role slug and stageId are required.' });
+    }
+
+    if (mongoose.connection.readyState === 1) {
+      let profile = await StudentProfile.findOne({ user: req.user._id });
+      if (!profile) {
+        profile = await StudentProfile.create({ user: req.user._id });
+      }
+      if (!profile.roadmapProgress) profile.roadmapProgress = {};
+      if (!profile.roadmapProgress[roleSlug]) profile.roadmapProgress[roleSlug] = {};
+      if (!profile.roadmapProgress[roleSlug][stageId]) profile.roadmapProgress[roleSlug][stageId] = {};
+
+      const currentStage = profile.roadmapProgress[roleSlug][stageId];
+      if (stageCompleted !== undefined) {
+        currentStage.completed = Boolean(stageCompleted);
+      }
+      if (stepIndex !== undefined && stepCompleted !== undefined) {
+        currentStage.completedSteps = currentStage.completedSteps || [];
+        if (stepCompleted) {
+          if (!currentStage.completedSteps.includes(stepIndex)) {
+            currentStage.completedSteps.push(stepIndex);
+          }
+        } else {
+          currentStage.completedSteps = currentStage.completedSteps.filter((idx) => idx !== stepIndex);
+        }
+      }
+
+      profile.markModified('roadmapProgress');
+      await profile.save();
+      return res.json({ success: true, progress: profile.roadmapProgress[roleSlug] });
+    }
+
+    // Fallback store
+    const activeProfile = fallbackStudentProfiles[req.user._id] || fallbackStudentProfile;
+    if (!activeProfile.roadmapProgress) activeProfile.roadmapProgress = {};
+    if (!activeProfile.roadmapProgress[roleSlug]) activeProfile.roadmapProgress[roleSlug] = {};
+    if (!activeProfile.roadmapProgress[roleSlug][stageId]) activeProfile.roadmapProgress[roleSlug][stageId] = {};
+
+    const currentStage = activeProfile.roadmapProgress[roleSlug][stageId];
+    if (stageCompleted !== undefined) {
+      currentStage.completed = Boolean(stageCompleted);
+    }
+    if (stepIndex !== undefined && stepCompleted !== undefined) {
+      currentStage.completedSteps = currentStage.completedSteps || [];
+      if (stepCompleted) {
+        if (!currentStage.completedSteps.includes(stepIndex)) {
+          currentStage.completedSteps.push(stepIndex);
+        }
+      } else {
+        currentStage.completedSteps = currentStage.completedSteps.filter((idx) => idx !== stepIndex);
+      }
+    }
+
+    saveStore();
+    res.json({ success: true, progress: activeProfile.roadmapProgress[roleSlug] });
   } catch (error) {
     next(error);
   }
@@ -708,6 +803,7 @@ module.exports = {
   deleteEvidence,
   getEvidenceList,
   getRoadmap,
+  updateRoadmapProgress,
   getSkillGaps,
   getJobMatches,
   getApplications,

@@ -82,6 +82,7 @@ const roadmapSchema = new mongoose.Schema(
     },
     requiredSkills: [{ type: String }],
     modules: [moduleSubSchema],
+    stages: [{ type: mongoose.Schema.Types.Mixed }],
     createdBy: {
       type: mongoose.Schema.Types.ObjectId,
       ref: 'User',
