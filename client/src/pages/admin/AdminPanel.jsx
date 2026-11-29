@@ -671,19 +671,19 @@ export const AdminPanel = () => {
       overflowX: 'hidden',
     },
     topNav: {
-      height: '64px',
+      height: activeTab === 'overview' ? '50px' : '64px',
       backgroundColor: '#FFFFFF',
       borderBottom: '1px solid #BFC7D5',
       display: 'flex',
       alignItems: 'center',
       justifyContent: 'space-between',
-      padding: '0 28px',
+      padding: activeTab === 'overview' ? '0 20px' : '0 28px',
       position: 'sticky',
       top: 0,
       zIndex: 20,
     },
     contentArea: {
-      padding: '28px',
+      padding: activeTab === 'overview' ? '10px 18px' : '28px',
       flex: 1,
     },
     card: {
@@ -941,169 +941,570 @@ export const AdminPanel = () => {
         )}
 
         {/* Content Area */}
-        <main style={styles.contentArea}>
+        <main
+          style={styles.contentArea}
+          className={activeTab === 'overview' ? 'admin-overview-content-area' : ''}
+        >
           {/* ==================================================== */}
-          {/* 1. OVERVIEW TAB */}
+          {/* 1. OVERVIEW TAB – SINGLE SCREEN OPTIMIZED */}
           {/* ==================================================== */}
           {activeTab === 'overview' && (
-            <div>
-              {/* Telemetry Cards Grid */}
-              <div
-                style={{
-                  display: 'grid',
-                  gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))',
-                  gap: '16px',
-                  marginBottom: '28px',
-                }}
-              >
-                <div style={styles.card}>
-                  <div style={{ fontSize: '11px', fontWeight: 700, color: '#5A6882', textTransform: 'uppercase' }}>
-                    Registered Students
+            <div className="admin-overview-container">
+              {/* 1. Statistics Cards – ONE HORIZONTAL ROW */}
+              <div className="admin-overview-stats-grid">
+                {/* 1. Registered Students */}
+                <div
+                  style={{
+                    backgroundColor: '#FFFFFF',
+                    border: '1px solid #BFC7D5',
+                    borderRadius: '10px',
+                    padding: '8px 12px',
+                    boxShadow: '0 1px 3px rgba(23, 35, 61, 0.03)',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    justifyContent: 'center',
+                    minHeight: '56px',
+                  }}
+                >
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '4px', marginBottom: '2px' }}>
+                    <span
+                      style={{
+                        fontSize: '10.5px',
+                        fontWeight: 700,
+                        color: '#5A6882',
+                        textTransform: 'uppercase',
+                        letterSpacing: '0.02em',
+                        whiteSpace: 'nowrap',
+                        overflow: 'hidden',
+                        textOverflow: 'ellipsis',
+                      }}
+                      title="Registered Students"
+                    >
+                      Registered Students
+                    </span>
+                    <div
+                      style={{
+                        width: '22px',
+                        height: '22px',
+                        borderRadius: '6px',
+                        backgroundColor: 'rgba(36, 85, 214, 0.08)',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        flexShrink: 0,
+                      }}
+                    >
+                      <GraduationCap size={13} color="#2455D6" />
+                    </div>
                   </div>
-                  <div style={{ fontSize: '28px', fontWeight: 800, color: '#17233D', marginTop: '6px' }}>
+                  <div style={{ fontSize: '20px', fontWeight: 800, color: '#17233D', lineHeight: 1.1 }}>
                     {overviewStats?.totalStudents ?? 0}
                   </div>
                 </div>
 
-                <div style={styles.card}>
-                  <div style={{ fontSize: '11px', fontWeight: 700, color: '#5A6882', textTransform: 'uppercase' }}>
-                    HR Recruiters
+                {/* 2. HR Recruiters */}
+                <div
+                  style={{
+                    backgroundColor: '#FFFFFF',
+                    border: '1px solid #BFC7D5',
+                    borderRadius: '10px',
+                    padding: '8px 12px',
+                    boxShadow: '0 1px 3px rgba(23, 35, 61, 0.03)',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    justifyContent: 'center',
+                    minHeight: '56px',
+                  }}
+                >
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '4px', marginBottom: '2px' }}>
+                    <span
+                      style={{
+                        fontSize: '10.5px',
+                        fontWeight: 700,
+                        color: '#5A6882',
+                        textTransform: 'uppercase',
+                        letterSpacing: '0.02em',
+                        whiteSpace: 'nowrap',
+                        overflow: 'hidden',
+                        textOverflow: 'ellipsis',
+                      }}
+                      title="HR Recruiters"
+                    >
+                      HR Recruiters
+                    </span>
+                    <div
+                      style={{
+                        width: '22px',
+                        height: '22px',
+                        borderRadius: '6px',
+                        backgroundColor: 'rgba(36, 85, 214, 0.08)',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        flexShrink: 0,
+                      }}
+                    >
+                      <Users size={13} color="#2455D6" />
+                    </div>
                   </div>
-                  <div style={{ fontSize: '28px', fontWeight: 800, color: '#17233D', marginTop: '6px' }}>
+                  <div style={{ fontSize: '20px', fontWeight: 800, color: '#17233D', lineHeight: 1.1 }}>
                     {overviewStats?.totalRecruiters ?? 0}
                   </div>
                 </div>
 
-                <div style={styles.card}>
-                  <div style={{ fontSize: '11px', fontWeight: 700, color: '#5A6882', textTransform: 'uppercase' }}>
-                    Placement Officers
+                {/* 3. Placement Officers */}
+                <div
+                  style={{
+                    backgroundColor: '#FFFFFF',
+                    border: '1px solid #BFC7D5',
+                    borderRadius: '10px',
+                    padding: '8px 12px',
+                    boxShadow: '0 1px 3px rgba(23, 35, 61, 0.03)',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    justifyContent: 'center',
+                    minHeight: '56px',
+                  }}
+                >
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '4px', marginBottom: '2px' }}>
+                    <span
+                      style={{
+                        fontSize: '10.5px',
+                        fontWeight: 700,
+                        color: '#5A6882',
+                        textTransform: 'uppercase',
+                        letterSpacing: '0.02em',
+                        whiteSpace: 'nowrap',
+                        overflow: 'hidden',
+                        textOverflow: 'ellipsis',
+                      }}
+                      title="Placement Officers"
+                    >
+                      Placement Officers
+                    </span>
+                    <div
+                      style={{
+                        width: '22px',
+                        height: '22px',
+                        borderRadius: '6px',
+                        backgroundColor: 'rgba(36, 85, 214, 0.08)',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        flexShrink: 0,
+                      }}
+                    >
+                      <Award size={13} color="#2455D6" />
+                    </div>
                   </div>
-                  <div style={{ fontSize: '28px', fontWeight: 800, color: '#17233D', marginTop: '6px' }}>
+                  <div style={{ fontSize: '20px', fontWeight: 800, color: '#17233D', lineHeight: 1.1 }}>
                     {overviewStats?.totalPlacementOfficers ?? 0}
                   </div>
                 </div>
 
-                <div style={styles.card}>
-                  <div style={{ fontSize: '11px', fontWeight: 700, color: '#5A6882', textTransform: 'uppercase' }}>
-                    Active Accounts
+                {/* 4. Active Accounts */}
+                <div
+                  style={{
+                    backgroundColor: '#FFFFFF',
+                    border: '1px solid #BFC7D5',
+                    borderRadius: '10px',
+                    padding: '8px 12px',
+                    boxShadow: '0 1px 3px rgba(23, 35, 61, 0.03)',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    justifyContent: 'center',
+                    minHeight: '56px',
+                  }}
+                >
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '4px', marginBottom: '2px' }}>
+                    <span
+                      style={{
+                        fontSize: '10.5px',
+                        fontWeight: 700,
+                        color: '#5A6882',
+                        textTransform: 'uppercase',
+                        letterSpacing: '0.02em',
+                        whiteSpace: 'nowrap',
+                        overflow: 'hidden',
+                        textOverflow: 'ellipsis',
+                      }}
+                      title="Active Accounts"
+                    >
+                      Active Accounts
+                    </span>
+                    <div
+                      style={{
+                        width: '22px',
+                        height: '22px',
+                        borderRadius: '6px',
+                        backgroundColor: 'rgba(5, 150, 105, 0.08)',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        flexShrink: 0,
+                      }}
+                    >
+                      <UserCheck size={13} color="#059669" />
+                    </div>
                   </div>
-                  <div style={{ fontSize: '28px', fontWeight: 800, color: '#065F46', marginTop: '6px' }}>
+                  <div style={{ fontSize: '20px', fontWeight: 800, color: '#065F46', lineHeight: 1.1 }}>
                     {overviewStats?.totalActiveUsers ?? 0}
                   </div>
                 </div>
 
-                <div style={styles.card}>
-                  <div style={{ fontSize: '11px', fontWeight: 700, color: '#5A6882', textTransform: 'uppercase' }}>
-                    Career Roadmaps
+                {/* 5. Career Roadmaps */}
+                <div
+                  style={{
+                    backgroundColor: '#FFFFFF',
+                    border: '1px solid #BFC7D5',
+                    borderRadius: '10px',
+                    padding: '8px 12px',
+                    boxShadow: '0 1px 3px rgba(23, 35, 61, 0.03)',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    justifyContent: 'center',
+                    minHeight: '56px',
+                  }}
+                >
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '4px', marginBottom: '2px' }}>
+                    <span
+                      style={{
+                        fontSize: '10.5px',
+                        fontWeight: 700,
+                        color: '#5A6882',
+                        textTransform: 'uppercase',
+                        letterSpacing: '0.02em',
+                        whiteSpace: 'nowrap',
+                        overflow: 'hidden',
+                        textOverflow: 'ellipsis',
+                      }}
+                      title="Career Roadmaps"
+                    >
+                      Career Roadmaps
+                    </span>
+                    <div
+                      style={{
+                        width: '22px',
+                        height: '22px',
+                        borderRadius: '6px',
+                        backgroundColor: 'rgba(36, 85, 214, 0.08)',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        flexShrink: 0,
+                      }}
+                    >
+                      <Map size={13} color="#2455D6" />
+                    </div>
                   </div>
-                  <div style={{ fontSize: '28px', fontWeight: 800, color: '#2455D6', marginTop: '6px' }}>
+                  <div style={{ fontSize: '20px', fontWeight: 800, color: '#2455D6', lineHeight: 1.1 }}>
                     {overviewStats?.totalRoadmaps ?? 0}
                   </div>
                 </div>
 
-                <div style={styles.card}>
-                  <div style={{ fontSize: '11px', fontWeight: 700, color: '#5A6882', textTransform: 'uppercase' }}>
-                    Free Courses
+                {/* 6. Free Courses */}
+                <div
+                  style={{
+                    backgroundColor: '#FFFFFF',
+                    border: '1px solid #BFC7D5',
+                    borderRadius: '10px',
+                    padding: '8px 12px',
+                    boxShadow: '0 1px 3px rgba(23, 35, 61, 0.03)',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    justifyContent: 'center',
+                    minHeight: '56px',
+                  }}
+                >
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '4px', marginBottom: '2px' }}>
+                    <span
+                      style={{
+                        fontSize: '10.5px',
+                        fontWeight: 700,
+                        color: '#5A6882',
+                        textTransform: 'uppercase',
+                        letterSpacing: '0.02em',
+                        whiteSpace: 'nowrap',
+                        overflow: 'hidden',
+                        textOverflow: 'ellipsis',
+                      }}
+                      title="Free Courses"
+                    >
+                      Free Courses
+                    </span>
+                    <div
+                      style={{
+                        width: '22px',
+                        height: '22px',
+                        borderRadius: '6px',
+                        backgroundColor: 'rgba(36, 85, 214, 0.08)',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        flexShrink: 0,
+                      }}
+                    >
+                      <BookOpen size={13} color="#2455D6" />
+                    </div>
                   </div>
-                  <div style={{ fontSize: '28px', fontWeight: 800, color: '#2455D6', marginTop: '6px' }}>
+                  <div style={{ fontSize: '20px', fontWeight: 800, color: '#2455D6', lineHeight: 1.1 }}>
                     {overviewStats?.totalCourses ?? 0}
                   </div>
                 </div>
 
-                <div style={styles.card}>
-                  <div style={{ fontSize: '11px', fontWeight: 700, color: '#5A6882', textTransform: 'uppercase' }}>
-                    Code Assessments
+                {/* 7. Code Assessments */}
+                <div
+                  style={{
+                    backgroundColor: '#FFFFFF',
+                    border: '1px solid #BFC7D5',
+                    borderRadius: '10px',
+                    padding: '8px 12px',
+                    boxShadow: '0 1px 3px rgba(23, 35, 61, 0.03)',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    justifyContent: 'center',
+                    minHeight: '56px',
+                  }}
+                >
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '4px', marginBottom: '2px' }}>
+                    <span
+                      style={{
+                        fontSize: '10.5px',
+                        fontWeight: 700,
+                        color: '#5A6882',
+                        textTransform: 'uppercase',
+                        letterSpacing: '0.02em',
+                        whiteSpace: 'nowrap',
+                        overflow: 'hidden',
+                        textOverflow: 'ellipsis',
+                      }}
+                      title="Code Assessments"
+                    >
+                      Code Assessments
+                    </span>
+                    <div
+                      style={{
+                        width: '22px',
+                        height: '22px',
+                        borderRadius: '6px',
+                        backgroundColor: 'rgba(23, 35, 61, 0.08)',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        flexShrink: 0,
+                      }}
+                    >
+                      <FileCheck size={13} color="#17233D" />
+                    </div>
                   </div>
-                  <div style={{ fontSize: '28px', fontWeight: 800, color: '#17233D', marginTop: '6px' }}>
+                  <div style={{ fontSize: '20px', fontWeight: 800, color: '#17233D', lineHeight: 1.1 }}>
                     {overviewStats?.totalAssessments ?? 0}
                   </div>
                 </div>
               </div>
 
-              {/* Quick Actions & System Status */}
-              <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr', gap: '20px', marginBottom: '28px' }}>
-                <div style={styles.card}>
-                  <h3 style={{ fontSize: '15px', fontWeight: 700, margin: '0 0 16px 0', color: '#17233D' }}>
+              {/* 2. Middle Row: Quick Actions & Platform Health */}
+              <div className="admin-overview-middle-grid">
+                {/* Administrative Quick Actions */}
+                <div
+                  style={{
+                    backgroundColor: '#FFFFFF',
+                    border: '1px solid #BFC7D5',
+                    borderRadius: '10px',
+                    padding: '9px 13px',
+                    boxShadow: '0 1px 3px rgba(23, 35, 61, 0.03)',
+                  }}
+                >
+                  <h3 style={{ fontSize: '11px', fontWeight: 800, margin: '0 0 7px 0', color: '#17233D', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
                     Administrative Quick Actions
                   </h3>
-                  <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
-                    <button style={styles.btnPrimary} onClick={() => { setActiveTab('roadmaps'); setShowRoadmapModal(true); }}>
-                      <Plus size={14} /> Add Roadmap
+                  <div style={{ display: 'flex', gap: '7px', flexWrap: 'wrap', alignItems: 'center' }}>
+                    <button
+                      style={{
+                        backgroundColor: '#2455D6',
+                        color: '#FFFFFF',
+                        border: 'none',
+                        borderRadius: '7px',
+                        padding: '5px 10px',
+                        fontSize: '11.5px',
+                        fontWeight: 700,
+                        cursor: 'pointer',
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: '5px',
+                      }}
+                      onClick={() => { setActiveTab('roadmaps'); setShowRoadmapModal(true); }}
+                    >
+                      <Plus size={13} /> Add Roadmap
                     </button>
-                    <button style={styles.btnSecondary} onClick={() => { setActiveTab('courses'); setShowCourseModal(true); }}>
-                      <Plus size={14} /> Add Free Course
+                    <button
+                      style={{
+                        backgroundColor: '#F5F8FF',
+                        color: '#17233D',
+                        border: '1px solid #BFC7D5',
+                        borderRadius: '7px',
+                        padding: '5px 10px',
+                        fontSize: '11.5px',
+                        fontWeight: 600,
+                        cursor: 'pointer',
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: '5px',
+                      }}
+                      onClick={() => { setActiveTab('courses'); setShowCourseModal(true); }}
+                    >
+                      <Plus size={13} /> Add Free Course
                     </button>
-                    <button style={styles.btnSecondary} onClick={() => { setActiveTab('assessments'); setShowAssessmentModal(true); }}>
-                      <Plus size={14} /> Create Assessment
+                    <button
+                      style={{
+                        backgroundColor: '#F5F8FF',
+                        color: '#17233D',
+                        border: '1px solid #BFC7D5',
+                        borderRadius: '7px',
+                        padding: '5px 10px',
+                        fontSize: '11.5px',
+                        fontWeight: 600,
+                        cursor: 'pointer',
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: '5px',
+                      }}
+                      onClick={() => { setActiveTab('assessments'); setShowAssessmentModal(true); }}
+                    >
+                      <Plus size={13} /> Create Assessment
                     </button>
-                    <button style={styles.btnSecondary} onClick={() => setActiveTab('evidence')}>
-                      <Award size={14} /> Verify Evidence
+                    <button
+                      style={{
+                        backgroundColor: '#F5F8FF',
+                        color: '#17233D',
+                        border: '1px solid #BFC7D5',
+                        borderRadius: '7px',
+                        padding: '5px 10px',
+                        fontSize: '11.5px',
+                        fontWeight: 600,
+                        cursor: 'pointer',
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: '5px',
+                      }}
+                      onClick={() => setActiveTab('evidence')}
+                    >
+                      <Award size={13} /> Verify Evidence
                     </button>
-                    <button style={styles.btnSecondary} onClick={() => setActiveTab('reports')}>
-                      <Download size={14} /> Export Institutional Reports
+                    <button
+                      style={{
+                        backgroundColor: '#F5F8FF',
+                        color: '#17233D',
+                        border: '1px solid #BFC7D5',
+                        borderRadius: '7px',
+                        padding: '5px 10px',
+                        fontSize: '11.5px',
+                        fontWeight: 600,
+                        cursor: 'pointer',
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: '5px',
+                      }}
+                      onClick={() => setActiveTab('reports')}
+                    >
+                      <Download size={13} /> Export Institutional Reports
                     </button>
                   </div>
                 </div>
 
-                <div style={styles.card}>
-                  <h3 style={{ fontSize: '15px', fontWeight: 700, margin: '0 0 12px 0', color: '#17233D' }}>
-                    Platform Health
+                {/* Platform Health & System Status */}
+                <div
+                  style={{
+                    backgroundColor: '#FFFFFF',
+                    border: '1px solid #BFC7D5',
+                    borderRadius: '10px',
+                    padding: '9px 13px',
+                    boxShadow: '0 1px 3px rgba(23, 35, 61, 0.03)',
+                  }}
+                >
+                  <h3 style={{ fontSize: '11px', fontWeight: 800, margin: '0 0 7px 0', color: '#17233D', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+                    Platform Health &amp; Telemetry
                   </h3>
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', fontSize: '13px' }}>
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '4px', fontSize: '11.5px' }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                      <span style={{ color: '#5A6882' }}>REST API Status</span>
-                      <span style={styles.badge('active')}>Operational</span>
+                      <span style={{ color: '#5A6882', fontWeight: 500 }}>REST API Status</span>
+                      <span style={{ ...styles.badge('active'), padding: '1px 6px', fontSize: '10px' }}>Operational</span>
                     </div>
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                      <span style={{ color: '#5A6882' }}>Proctor AI Service</span>
-                      <span style={styles.badge('active')}>Zero-Tolerance Active</span>
+                      <span style={{ color: '#5A6882', fontWeight: 500 }}>Proctor AI Service</span>
+                      <span style={{ ...styles.badge('active'), padding: '1px 6px', fontSize: '10px' }}>Zero-Tolerance Active</span>
                     </div>
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                      <span style={{ color: '#5A6882' }}>Security Protocol</span>
-                      <span style={{ fontWeight: 600, color: '#2455D6' }}>AES-256 + RBAC</span>
+                      <span style={{ color: '#5A6882', fontWeight: 500 }}>Security Protocol</span>
+                      <span style={{ fontWeight: 700, color: '#2455D6', fontSize: '11px' }}>AES-256 + RBAC</span>
                     </div>
                   </div>
                 </div>
               </div>
 
-              {/* Recent Activities & Security Audit Table */}
-              <div style={styles.card}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
-                  <h3 style={{ fontSize: '15px', fontWeight: 700, margin: 0, color: '#17233D' }}>
+              {/* 3. Bottom Row: Recent System & Administrative Activities Table */}
+              <div
+                style={{
+                  backgroundColor: '#FFFFFF',
+                  border: '1px solid #BFC7D5',
+                  borderRadius: '10px',
+                  padding: '9px 13px',
+                  boxShadow: '0 1px 3px rgba(23, 35, 61, 0.03)',
+                  flex: 1,
+                  display: 'flex',
+                  flexDirection: 'column',
+                  minHeight: 0,
+                }}
+              >
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' }}>
+                  <h3 style={{ fontSize: '11px', fontWeight: 800, margin: 0, color: '#17233D', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
                     Recent System &amp; Administrative Activities
                   </h3>
-                  <button style={styles.btnSecondary} onClick={() => setActiveTab('settings')}>
+                  <button
+                    style={{ ...styles.btnSecondary, padding: '3px 8px', fontSize: '11px', borderRadius: '6px' }}
+                    onClick={() => setActiveTab('settings')}
+                  >
                     View All Audit Logs &rarr;
                   </button>
                 </div>
-                <div style={{ overflowX: 'auto' }}>
+                <div style={{ overflowX: 'auto', overflowY: 'auto', flex: 1, maxHeight: 'calc(100vh - 300px)' }}>
                   <table style={styles.table}>
                     <thead>
                       <tr>
-                        <th style={styles.th}>Timestamp</th>
-                        <th style={styles.th}>Action Event</th>
-                        <th style={styles.th}>Initiator</th>
-                        <th style={styles.th}>Target Type</th>
-                        <th style={styles.th}>IP Address</th>
+                        <th style={{ ...styles.th, padding: '5px 8px', fontSize: '10.5px' }}>Timestamp</th>
+                        <th style={{ ...styles.th, padding: '5px 8px', fontSize: '10.5px' }}>Action Event</th>
+                        <th style={{ ...styles.th, padding: '5px 8px', fontSize: '10.5px' }}>Initiator</th>
+                        <th style={{ ...styles.th, padding: '5px 8px', fontSize: '10.5px' }}>Target Type</th>
+                        <th style={{ ...styles.th, padding: '5px 8px', fontSize: '10.5px' }}>IP Address</th>
                       </tr>
                     </thead>
                     <tbody>
                       {recentActivities.length === 0 ? (
                         <tr>
-                          <td colSpan={5} style={{ ...styles.td, textAlign: 'center', color: '#5A6882' }}>
+                          <td colSpan={5} style={{ ...styles.td, textAlign: 'center', color: '#5A6882', padding: '14px', fontSize: '11.5px' }}>
                             No recent activity logs recorded yet.
                           </td>
                         </tr>
                       ) : (
-                        recentActivities.slice(0, 10).map((act, idx) => (
+                        recentActivities.slice(0, 8).map((act, idx) => (
                           <tr key={idx}>
-                            <td style={styles.td}>
-                              {new Date(act.timestamp).toLocaleDateString()} {new Date(act.timestamp).toLocaleTimeString()}
+                            <td style={{ ...styles.td, padding: '5px 8px', fontSize: '11px' }}>
+                              {new Date(act.timestamp).toLocaleDateString()} {new Date(act.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                             </td>
-                            <td style={{ ...styles.td, fontWeight: 700, color: '#2455D6' }}>{act.action}</td>
-                            <td style={styles.td}>{act.userEmail || act.user || 'System'}</td>
-                            <td style={styles.td}>{act.resourceType || 'SECURITY'}</td>
-                            <td style={styles.td}>{act.ipAddress || '127.0.0.1'}</td>
+                            <td style={{ ...styles.td, padding: '5px 8px', fontSize: '11px', fontWeight: 700, color: '#2455D6' }}>
+                              {act.action}
+                            </td>
+                            <td style={{ ...styles.td, padding: '5px 8px', fontSize: '11px' }}>
+                              {act.userEmail || act.user || 'System'}
+                            </td>
+                            <td style={{ ...styles.td, padding: '5px 8px', fontSize: '11px' }}>
+                              <span style={{ display: 'inline-block', padding: '1px 5px', borderRadius: '4px', fontSize: '9.5px', fontWeight: 700, backgroundColor: '#EAEFFA', color: '#17233D' }}>
+                                {act.resourceType || 'SECURITY'}
+                              </span>
+                            </td>
+                            <td style={{ ...styles.td, padding: '5px 8px', fontSize: '11px' }}>
+                              {act.ipAddress || '127.0.0.1'}
+                            </td>
                           </tr>
                         ))
                       )}
