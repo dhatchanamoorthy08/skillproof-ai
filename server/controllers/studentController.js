@@ -1,4 +1,6 @@
 const mongoose = require('mongoose');
+const path = require('path');
+const fs = require('fs');
 const User = require('../models/User');
 const StudentProfile = require('../models/StudentProfile');
 const SkillPassport = require('../models/SkillPassport');
@@ -540,7 +542,9 @@ const getEvidenceList = async (req, res, next) => {
     const { type, status } = req.query;
 
     if (mongoose.connection.readyState !== 1) {
-      let list = (fallbackEvidence || []).filter((e) => e.student?.toString() === req.user._id?.toString());
+      let list = (fallbackEvidence || []).filter(
+        (e) => (e.student?._id || e.student)?.toString() === req.user._id?.toString()
+      );
       if (type && type !== 'all') list = list.filter((e) => e.type === type);
       if (status && status !== 'all') list = list.filter((e) => e.verificationStatus === status);
 
@@ -553,6 +557,117 @@ const getEvidenceList = async (req, res, next) => {
 
     const evidence = await Evidence.find(query).sort({ createdAt: -1 });
     res.json({ success: true, count: evidence.length, evidence });
+  } catch (error) {
+    next(error);
+  }
+};
+
+// @desc    Get and stream authenticated student's own certificate file (PDF, PNG, JPG, JPEG)
+// @route   GET /api/v1/students/me/evidence/:id/file
+// @access  Private (Student)
+const getStudentEvidenceFile = async (req, res, next) => {
+  try {
+    const { id } = req.params;
+    let ev = null;
+
+    if (mongoose.connection.readyState === 1) {
+      ev = await Evidence.findById(id);
+    } else {
+      ev = (fallbackEvidence || []).find(
+        (e) => (e._id?.toString() === id || e.id?.toString() === id)
+      );
+    }
+
+    if (!ev) {
+      return res.status(404).json({
+        success: false,
+        message: 'Certificate file is unavailable. Please upload your certificate again.',
+      });
+    }
+
+    // Security Verification: Student can only view their own uploaded certificate
+    const studentOwnerId = (ev.student?._id || ev.student)?.toString();
+    const currentUserId = req.user._id?.toString();
+    if (studentOwnerId && currentUserId && studentOwnerId !== currentUserId) {
+      return res.status(403).json({
+        success: false,
+        message: 'Unauthorized. You can only view your own uploaded certificates.',
+      });
+    }
+
+    if (!ev.fileUrl && !ev.fileName) {
+      return res.status(404).json({
+        success: false,
+        message: 'Certificate file is unavailable. Please upload your certificate again.',
+      });
+    }
+
+    const uploadsDir = path.resolve(__dirname, '../uploads');
+    let resolvedFilename = '';
+
+    if (ev.fileUrl) {
+      const cleanUrl = ev.fileUrl.replace(/\\/g, '/');
+      const filenameMatch = cleanUrl.split('/uploads/')[1] || path.basename(cleanUrl);
+      resolvedFilename = filenameMatch;
+    } else if (ev.fileName) {
+      resolvedFilename = ev.fileName;
+    }
+
+    let filePath = path.join(uploadsDir, resolvedFilename);
+
+    // If file is not immediately found by exact name, search uploads directory for match
+    if (!fs.existsSync(filePath)) {
+      if (fs.existsSync(uploadsDir)) {
+        const files = fs.readdirSync(uploadsDir);
+        const match = files.find(
+          (f) =>
+            f === resolvedFilename ||
+            (ev.fileName && f.endsWith(ev.fileName)) ||
+            (ev.fileName && f.includes(ev.fileName)) ||
+            (resolvedFilename && f.includes(resolvedFilename))
+        );
+        if (match) {
+          filePath = path.join(uploadsDir, match);
+        }
+      }
+    }
+
+    // Security path traversal check
+    if (!filePath.startsWith(uploadsDir)) {
+      return res.status(403).json({
+        success: false,
+        message: 'Invalid certificate file path.',
+      });
+    }
+
+    if (!fs.existsSync(filePath) || fs.statSync(filePath).isDirectory()) {
+      return res.status(404).json({
+        success: false,
+        message: 'Certificate file is unavailable. Please upload your certificate again.',
+      });
+    }
+
+    const ext = path.extname(filePath).toLowerCase();
+    const mimeTypes = {
+      '.pdf': 'application/pdf',
+      '.jpg': 'image/jpeg',
+      '.jpeg': 'image/jpeg',
+      '.png': 'image/png',
+      '.webp': 'image/webp',
+      '.gif': 'image/gif',
+    };
+    const contentType = mimeTypes[ext] || ev.fileMimeType || 'application/octet-stream';
+
+    res.setHeader('Content-Type', contentType);
+    res.setHeader(
+      'Content-Disposition',
+      `inline; filename="${encodeURIComponent(ev.fileName || path.basename(filePath))}"`
+    );
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('X-Frame-Options', 'SAMEORIGIN');
+
+    const readStream = fs.createReadStream(filePath);
+    readStream.pipe(res);
   } catch (error) {
     next(error);
   }
@@ -802,6 +917,7 @@ module.exports = {
   updateEvidence,
   deleteEvidence,
   getEvidenceList,
+  getStudentEvidenceFile,
   getRoadmap,
   updateRoadmapProgress,
   getSkillGaps,

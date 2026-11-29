@@ -9,6 +9,7 @@ const {
   updateEvidence,
   deleteEvidence,
   getEvidenceList,
+  getStudentEvidenceFile,
   getRoadmap,
   updateRoadmapProgress,
   getSkillGaps,
@@ -56,6 +57,7 @@ router.post('/me/evidence', upload.single('evidenceFile'), addEvidence);
 router.put('/me/evidence/:id', upload.single('evidenceFile'), updateEvidence);
 router.delete('/me/evidence/:id', deleteEvidence);
 router.get('/me/evidence', getEvidenceList);
+router.get('/me/evidence/:id/file', getStudentEvidenceFile);
 router.get('/me/roadmap', getRoadmap);
 router.post('/me/roadmap/progress', updateRoadmapProgress);
 router.get('/me/skill-gaps', getSkillGaps);
