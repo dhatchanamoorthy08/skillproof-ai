@@ -68,15 +68,14 @@ if (process.env.NODE_ENV === 'development') {
   app.use(morgan('dev'));
 }
 
-// Serve uploaded documents with strict security headers (prevent XSS / sniffing)
+// Serve uploaded documents with strict security headers (prevent XSS / sniffing while allowing legitimate preview frames)
 app.use(
   '/uploads',
   express.static(path.join(__dirname, 'uploads'), {
     dotfiles: 'ignore',
     setHeaders: (res) => {
       res.setHeader('X-Content-Type-Options', 'nosniff');
-      res.setHeader('Content-Security-Policy', "default-src 'none'");
-      res.setHeader('X-Frame-Options', 'DENY');
+      res.setHeader('X-Frame-Options', 'SAMEORIGIN');
     },
   })
 );

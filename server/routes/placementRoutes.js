@@ -12,6 +12,7 @@ const {
   exportReports,
   getAllEvidenceSubmissions,
   reviewEvidenceSubmission,
+  getEvidenceFile,
 } = require('../controllers/placementController');
 const { protect } = require('../middleware/auth');
 const { authorize } = require('../middleware/rbac');
@@ -52,6 +53,7 @@ router.get('/drives', getHiringDrives);
 router.post('/students/:id/mentoring', addMentoringNote);
 router.get('/reports/export', exportReports);
 router.get('/evidence', getAllEvidenceSubmissions);
+router.get('/evidence/:id/file', getEvidenceFile);
 router.post('/evidence/:id/review', reviewEvidenceSubmission);
 
 module.exports = router;

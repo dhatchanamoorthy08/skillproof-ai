@@ -1,4 +1,6 @@
 const mongoose = require('mongoose');
+const path = require('path');
+const fs = require('fs');
 const User = require('../models/User');
 const StudentProfile = require('../models/StudentProfile');
 const RecruiterProfile = require('../models/RecruiterProfile');
@@ -521,6 +523,84 @@ const reviewEvidenceSubmission = async (req, res, next) => {
   }
 };
 
+// @desc    Get and stream evidence certificate document or image (PDF, PNG, JPG, JPEG)
+// @route   GET /api/v1/placement/evidence/:id/file
+// @access  Private (Placement Officer, Admin)
+const getEvidenceFile = async (req, res, next) => {
+  try {
+    const { id } = req.params;
+    let ev = null;
+
+    if (mongoose.connection.readyState === 1) {
+      ev = await Evidence.findById(id);
+    } else {
+      ev = (fallbackEvidence || []).find((e) => e._id?.toString() === id || e.id?.toString() === id);
+    }
+
+    if (!ev) {
+      return res.status(404).json({ success: false, message: 'Certificate evidence record not found.' });
+    }
+
+    if (!ev.fileUrl && !ev.fileName) {
+      return res.status(404).json({
+        success: false,
+        message: 'No certificate document file was uploaded for this submission.',
+      });
+    }
+
+    const uploadsDir = path.join(__dirname, '../uploads');
+    let resolvedFilename = '';
+
+    if (ev.fileUrl) {
+      const cleanUrl = ev.fileUrl.replace(/\\/g, '/');
+      const filenameMatch = cleanUrl.split('/uploads/')[1] || path.basename(cleanUrl);
+      resolvedFilename = filenameMatch;
+    } else if (ev.fileName) {
+      resolvedFilename = ev.fileName;
+    }
+
+    let filePath = path.join(uploadsDir, resolvedFilename);
+
+    if (!fs.existsSync(filePath)) {
+      if (fs.existsSync(uploadsDir)) {
+        const files = fs.readdirSync(uploadsDir);
+        const match = files.find((f) => f === resolvedFilename || (ev.fileName && f.endsWith(ev.fileName)));
+        if (match) {
+          filePath = path.join(uploadsDir, match);
+        }
+      }
+    }
+
+    if (!fs.existsSync(filePath) || fs.statSync(filePath).isDirectory()) {
+      return res.status(404).json({
+        success: false,
+        message: 'The certificate file is missing or not found on the storage server.',
+      });
+    }
+
+    const ext = path.extname(filePath).toLowerCase();
+    const mimeTypes = {
+      '.pdf': 'application/pdf',
+      '.jpg': 'image/jpeg',
+      '.jpeg': 'image/jpeg',
+      '.png': 'image/png',
+      '.webp': 'image/webp',
+      '.gif': 'image/gif',
+    };
+    const contentType = mimeTypes[ext] || ev.fileMimeType || 'application/octet-stream';
+
+    res.setHeader('Content-Type', contentType);
+    res.setHeader('Content-Disposition', `inline; filename="${encodeURIComponent(ev.fileName || path.basename(filePath))}"`);
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('X-Frame-Options', 'SAMEORIGIN');
+
+    const readStream = fs.createReadStream(filePath);
+    readStream.pipe(res);
+  } catch (error) {
+    next(error);
+  }
+};
+
 module.exports = {
   getDashboardStats,
   getStudentsDirectory,
@@ -533,4 +613,5 @@ module.exports = {
   exportReports,
   getAllEvidenceSubmissions,
   reviewEvidenceSubmission,
+  getEvidenceFile,
 };

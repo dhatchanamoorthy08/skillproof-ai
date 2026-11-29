@@ -35,8 +35,63 @@ export const EvidenceReviewPage = () => {
   const [feedback, setFeedback] = useState('');
   const [submitting, setSubmitting] = useState(false);
 
-  // Document Preview Modal
+  // Document Preview Modal State
   const [previewDoc, setPreviewDoc] = useState(null);
+  const [previewBlobUrl, setPreviewBlobUrl] = useState(null);
+  const [previewLoading, setPreviewLoading] = useState(false);
+  const [previewError, setPreviewError] = useState(null);
+
+  const handleOpenPreview = async (ev) => {
+    setPreviewDoc(ev);
+    setPreviewLoading(true);
+    setPreviewError(null);
+    if (previewBlobUrl && previewBlobUrl.startsWith('blob:')) {
+      URL.revokeObjectURL(previewBlobUrl);
+    }
+    setPreviewBlobUrl(null);
+
+    if (!ev.fileUrl && !ev.fileName) {
+      setPreviewLoading(false);
+      setPreviewError('No certificate file was attached to this evidence submission.');
+      return;
+    }
+
+    try {
+      // 1. Fetch via authorized endpoint with JWT auth from localStorage
+      const res = await api.get(`/placement/evidence/${ev._id}/file`, {
+        responseType: 'blob',
+      });
+      if (res.data && res.data.size > 0) {
+        const blobUrl = URL.createObjectURL(res.data);
+        setPreviewBlobUrl(blobUrl);
+        setPreviewLoading(false);
+        return;
+      }
+      throw new Error('Received empty file data');
+    } catch (err) {
+      console.warn('Authorized file endpoint fetch failed, attempting direct relative path:', err.message);
+
+      // 2. Fallback to direct relative fileUrl (proxied by Vite in dev and served by Express in prod)
+      if (ev.fileUrl) {
+        const cleanUrl = ev.fileUrl.startsWith('http') ? ev.fileUrl : ev.fileUrl;
+        setPreviewBlobUrl(cleanUrl);
+        setPreviewLoading(false);
+      } else {
+        setPreviewLoading(false);
+        setPreviewError('The certificate file is missing, inaccessible or has an unsupported format.');
+      }
+    }
+  };
+
+  const handleClosePreview = () => {
+    if (previewBlobUrl && previewBlobUrl.startsWith('blob:')) {
+      URL.revokeObjectURL(previewBlobUrl);
+    }
+    setPreviewBlobUrl(null);
+    setPreviewDoc(null);
+    setPreviewError(null);
+    setPreviewLoading(false);
+  };
 
   const fetchEvidence = async () => {
     setLoading(true);
@@ -567,30 +622,32 @@ export const EvidenceReviewPage = () => {
                 {/* Bottom Row: Document Link & Action Buttons */}
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.75rem' }}>
                   {/* Document View Link */}
-                  {ev.fileUrl ? (
+                  {ev.fileUrl || ev.fileName ? (
                     <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
                       <button
-                        onClick={() => setPreviewDoc(ev)}
+                        onClick={() => handleOpenPreview(ev)}
                         className="btn btn-secondary"
                         style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', fontSize: '0.825rem', padding: '0.4rem 0.8rem' }}
                       >
                         <Eye size={14} /> Preview Document
                       </button>
-                      <a
-                        href={ev.fileUrl.startsWith('http') ? ev.fileUrl : `http://localhost:5000${ev.fileUrl}`}
-                        target="_blank"
-                        rel="noreferrer"
+                      <button
+                        onClick={() => handleOpenPreview(ev)}
                         style={{
                           fontSize: '0.8rem',
                           color: '#2455D6',
+                          background: 'none',
+                          border: 'none',
+                          cursor: 'pointer',
+                          padding: 0,
                           display: 'inline-flex',
                           alignItems: 'center',
                           gap: '0.25rem',
                           textDecoration: 'none',
                         }}
                       >
-                        Open Original <ExternalLink size={12} />
-                      </a>
+                        View Credential <ExternalLink size={12} />
+                      </button>
                     </div>
                   ) : (
                     <span style={{ fontSize: '0.8rem', color: '#8B9892' }}>No attached document file</span>
@@ -764,52 +821,180 @@ export const EvidenceReviewPage = () => {
       {/* Document Preview Modal */}
       <Modal
         isOpen={!!previewDoc}
-        onClose={() => setPreviewDoc(null)}
+        onClose={handleClosePreview}
         title={`Credential Preview — ${previewDoc?.title || 'Certificate'}`}
-        maxWidth="800px"
+        maxWidth="850px"
       >
-        {previewDoc && (
-          <div style={{ textAlign: 'center' }}>
-            {previewDoc.fileUrl?.match(/\.(jpeg|jpg|png|gif|webp)$/i) ? (
-              <img
-                src={previewDoc.fileUrl.startsWith('http') ? previewDoc.fileUrl : `http://localhost:5000${previewDoc.fileUrl}`}
-                alt="Certificate Document"
+        {previewDoc && (() => {
+          const isPdf = Boolean(
+            (previewDoc.fileUrl && /\.pdf(\?|$)/i.test(previewDoc.fileUrl)) ||
+            (previewDoc.fileName && /\.pdf$/i.test(previewDoc.fileName)) ||
+            (previewDoc.fileMimeType && previewDoc.fileMimeType.toLowerCase().includes('pdf'))
+          );
+          const isImage = Boolean(
+            (previewDoc.fileUrl && /\.(jpeg|jpg|png|webp|gif)(\?|$)/i.test(previewDoc.fileUrl)) ||
+            (previewDoc.fileName && /\.(jpeg|jpg|png|webp|gif)$/i.test(previewDoc.fileName)) ||
+            (previewDoc.fileMimeType && previewDoc.fileMimeType.toLowerCase().startsWith('image/'))
+          );
+
+          return (
+            <div>
+              {/* Metadata Bar */}
+              <div
                 style={{
-                  maxWidth: '100%',
-                  maxHeight: '520px',
-                  objectFit: 'contain',
+                  display: 'flex',
+                  justifyContent: 'space-between',
+                  alignItems: 'center',
+                  flexWrap: 'wrap',
+                  gap: '0.5rem',
+                  backgroundColor: '#F5F8FF',
+                  padding: '0.65rem 1rem',
                   borderRadius: '6px',
                   border: '1px solid #BFC7D5',
+                  marginBottom: '1rem',
+                  fontSize: '0.825rem',
                 }}
-              />
-            ) : previewDoc.fileUrl?.match(/\.pdf$/i) ? (
-              <iframe
-                src={previewDoc.fileUrl.startsWith('http') ? previewDoc.fileUrl : `http://localhost:5000${previewDoc.fileUrl}`}
-                title="PDF Document"
-                style={{ width: '100%', height: '500px', border: '1px solid #BFC7D5', borderRadius: '6px' }}
-              />
-            ) : (
-              <div style={{ padding: '2rem', background: '#F5F8FF', borderRadius: '6px' }}>
-                <FileText size={48} style={{ color: '#2455D6', margin: '0 auto 1rem' }} />
-                <p style={{ color: '#17233D', fontWeight: 600 }}>{previewDoc.fileName || 'Uploaded Credential Document'}</p>
-                <a
-                  href={previewDoc.fileUrl.startsWith('http') ? previewDoc.fileUrl : `http://localhost:5000${previewDoc.fileUrl}`}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="btn btn-primary"
-                  style={{ display: 'inline-flex', alignItems: 'center', gap: '0.4rem', marginTop: '0.5rem' }}
-                >
-                  Download / Open File in New Tab <ExternalLink size={14} />
-                </a>
+              >
+                <div>
+                  <span style={{ color: '#55657E' }}>Student: </span>
+                  <strong style={{ color: '#17233D' }}>{previewDoc.studentName || 'Student'}</strong>
+                  {previewDoc.studentRollNumber && (
+                    <span style={{ color: '#55657E', marginLeft: '0.4rem' }}>({previewDoc.studentRollNumber})</span>
+                  )}
+                </div>
+                <div>
+                  <span style={{ color: '#55657E' }}>Issuer: </span>
+                  <strong style={{ color: '#17233D' }}>
+                    {previewDoc.issuingOrganization || previewDoc.courseProvider || previewDoc.companyName || 'Verified Organization'}
+                  </strong>
+                </div>
               </div>
-            )}
-            <div style={{ marginTop: '1rem', display: 'flex', justifyContent: 'flex-end' }}>
-              <button onClick={() => setPreviewDoc(null)} className="btn btn-secondary">
-                Close Preview
-              </button>
+
+              {/* Preview Content */}
+              {previewLoading ? (
+                <div style={{ textAlign: 'center', padding: '3.5rem 1.5rem', color: '#55657E' }}>
+                  <RefreshCw size={32} color="#2455D6" className="animate-spin" style={{ margin: '0 auto 0.75rem auto' }} />
+                  <div style={{ fontSize: '1rem', fontWeight: 700, color: '#17233D' }}>Loading certificate credential...</div>
+                  <div style={{ fontSize: '0.825rem', marginTop: '0.25rem' }}>Retrieving authentic document file.</div>
+                </div>
+              ) : previewError ? (
+                <div
+                  style={{
+                    padding: '2.5rem 1.5rem',
+                    textAlign: 'center',
+                    backgroundColor: '#FFF7ED',
+                    borderRadius: '6px',
+                    border: '1px solid #FED7AA',
+                  }}
+                >
+                  <AlertCircle size={44} color="#EA580C" style={{ margin: '0 auto 0.75rem auto' }} />
+                  <h4 style={{ fontSize: '1.05rem', fontWeight: 700, color: '#9A3412', margin: '0 0 0.5rem 0' }}>
+                    Certificate File Inaccessible
+                  </h4>
+                  <p style={{ color: '#7C2D12', fontSize: '0.875rem', maxWidth: '480px', margin: '0 auto 1.25rem auto', lineHeight: 1.5 }}>
+                    {previewError}
+                  </p>
+                  <button onClick={handleClosePreview} className="btn btn-secondary" style={{ fontSize: '0.85rem' }}>
+                    Close Preview
+                  </button>
+                </div>
+              ) : isImage ? (
+                <div
+                  style={{
+                    textAlign: 'center',
+                    backgroundColor: '#F5F8FF',
+                    padding: '1rem',
+                    borderRadius: '6px',
+                    border: '1px solid #BFC7D5',
+                    overflow: 'hidden',
+                  }}
+                >
+                  <img
+                    src={previewBlobUrl}
+                    alt={previewDoc.title || 'Certificate Document'}
+                    style={{
+                      maxWidth: '100%',
+                      maxHeight: '520px',
+                      objectFit: 'contain',
+                      borderRadius: '4px',
+                      border: '1px solid #BFC7D5',
+                      backgroundColor: '#FFFFFF',
+                      boxShadow: '0 2px 8px rgba(23, 35, 61, 0.06)',
+                      display: 'block',
+                      margin: '0 auto',
+                    }}
+                    onError={() => setPreviewError('Failed to display the certificate image. The file may be corrupt or inaccessible.')}
+                  />
+                </div>
+              ) : isPdf ? (
+                <div style={{ backgroundColor: '#F5F8FF', padding: '0.35rem', borderRadius: '6px', border: '1px solid #BFC7D5' }}>
+                  <iframe
+                    src={previewBlobUrl}
+                    title={previewDoc.title || 'PDF Document'}
+                    style={{
+                      width: '100%',
+                      height: '520px',
+                      border: 'none',
+                      borderRadius: '4px',
+                      backgroundColor: '#FFFFFF',
+                    }}
+                    onError={() => setPreviewError('Failed to load PDF document in preview.')}
+                  />
+                </div>
+              ) : (
+                <div style={{ padding: '2.5rem 1.5rem', background: '#F5F8FF', borderRadius: '6px', textAlign: 'center', border: '1px solid #BFC7D5' }}>
+                  <FileText size={48} style={{ color: '#2455D6', margin: '0 auto 0.75rem auto' }} />
+                  <p style={{ color: '#17233D', fontWeight: 700, fontSize: '0.95rem', margin: '0 0 0.35rem 0' }}>
+                    {previewDoc.fileName || 'Uploaded Credential Document'}
+                  </p>
+                  <p style={{ color: '#55657E', fontSize: '0.825rem', marginBottom: '1rem' }}>
+                    Document type ready for download or external viewer.
+                  </p>
+                  {previewBlobUrl && (
+                    <a
+                      href={previewBlobUrl}
+                      download={previewDoc.fileName || 'certificate'}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="btn btn-primary"
+                      style={{ display: 'inline-flex', alignItems: 'center', gap: '0.4rem', fontSize: '0.85rem' }}
+                    >
+                      Download Certificate <ExternalLink size={14} />
+                    </a>
+                  )}
+                </div>
+              )}
+
+              {/* Bottom Actions Bar */}
+              <div style={{ marginTop: '1.25rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.5rem' }}>
+                <div>
+                  {previewBlobUrl && !previewError && !previewLoading && (
+                    <a
+                      href={previewBlobUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      style={{
+                        fontSize: '0.825rem',
+                        color: '#2455D6',
+                        fontWeight: 600,
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: '0.3rem',
+                        textDecoration: 'none',
+                      }}
+                    >
+                      Open Full Document in New Tab <ExternalLink size={13} />
+                    </a>
+                  )}
+                </div>
+
+                <button onClick={handleClosePreview} className="btn btn-secondary" style={{ fontSize: '0.85rem' }}>
+                  Close Preview
+                </button>
+              </div>
             </div>
-          </div>
-        )}
+          );
+        })()}
       </Modal>
     </div>
   );
