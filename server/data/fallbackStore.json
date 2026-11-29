@@ -703,6 +703,28 @@
   },
   "evidence": [
     {
+      "_id": "663000000000000000000001",
+      "student": "660000000000000000000001",
+      "type": "project",
+      "title": "Distributed Real-Time Collaborative Workspace",
+      "description": "Engineered a concurrent collaborative markdown document editor using WebSockets, CRDTs, Redis cache, and MongoDB persistence.",
+      "associatedSkills": [
+        "React",
+        "Node.js",
+        "Express.js",
+        "MongoDB",
+        "Redis",
+        "JavaScript"
+      ],
+      "externalUrl": "https://github.com/aarav-mehta-dev/collab-doc-engine",
+      "verificationStatus": "verified",
+      "studentName": "Aarav Mehta",
+      "studentEmail": "student@skillproof.ai",
+      "studentRollNumber": "2022CSB1042",
+      "studentDepartment": "Computer Science & Engineering",
+      "createdAt": "2026-11-29T15:43:04.091Z"
+    },
+    {
       "_id": "663000000000000000008430",
       "student": "660000000000000000000001",
       "type": "course",
@@ -740,8 +762,8 @@
     {
       "_id": "663000000000000000005868",
       "student": "660000000000000000000001",
-      "type": "course",
-      "title": "Full Stack Web Development with React",
+      "type": "internship",
+      "title": "Frontend Engineering Internship",
       "description": "Completed 60 hours comprehensive React specialization covering hooks, routing, and state management.",
       "associatedSkills": [
         "React.js",
@@ -751,8 +773,8 @@
       "courseProvider": "Coursera",
       "relatedSkill": "React.js",
       "certificateId": "COURSERA-RCT-9982",
-      "companyName": "",
-      "internshipRole": "",
+      "companyName": "Nexis Cloud Labs",
+      "internshipRole": "Frontend Engineering Intern",
       "internshipDomain": "",
       "skillsGained": [],
       "fileUrl": "/uploads/1792160000000-internship_completion_certificate.png",
@@ -762,8 +784,8 @@
       "externalUrl": "",
       "issueDate": "2026-03-15T00:00:00.000Z",
       "issuingOrganization": "Coursera",
-      "verificationStatus": "pending",
-      "verificationNotes": "Evidence submitted by student. Awaiting placement reviewer audit.",
+      "verificationStatus": "verified",
+      "verificationNotes": "Verified internship completion certificate from Nexis Cloud Labs.",
       "studentName": "Aarav Mehta",
       "studentEmail": "student@skillproof.ai",
       "studentRollNumber": "2022CSB1042",

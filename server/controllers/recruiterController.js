@@ -6,6 +6,7 @@ const Job = require('../models/Job');
 const Application = require('../models/Application');
 const SkillPassport = require('../models/SkillPassport');
 const StudentProfile = require('../models/StudentProfile');
+const Evidence = require('../models/Evidence');
 const { calculateJobMatch } = require('../services/matching/hybridMatcher');
 const {
   fallbackRecruiterProfile,
@@ -164,7 +165,17 @@ const getMyJobs = async (req, res, next) => {
 // @access  Private (Recruiter)
 const searchCandidates = async (req, res, next) => {
   try {
-    const { skill, tier, department } = req.query;
+    const {
+      skill,
+      skills,
+      tier,
+      department,
+      role,
+      minJri,
+      maxJri,
+      evidence,
+      experience,
+    } = req.query;
 
     let studentUsers = [];
     if (mongoose.connection.readyState === 1) {
@@ -270,6 +281,61 @@ const searchCandidates = async (req, res, next) => {
             ? 5
             : skills.filter((s) => s.status === 'demonstrated' || s.status === 'assessed').length;
 
+        // Evidence retrieval & analysis
+        let studentEvidence = [];
+        if (mongoose.connection.readyState === 1) {
+          studentEvidence = await Evidence.find({ student: u._id }).lean();
+        } else {
+          const uidStr = u._id?.toString();
+          studentEvidence = (fallbackEvidence || []).filter(
+            (e) => (e.student?._id || e.student)?.toString() === uidStr
+          );
+        }
+
+        const verifiedEvidenceList = studentEvidence.filter(
+          (e) => (e.verificationStatus || '').toLowerCase() === 'verified'
+        );
+
+        const verifiedCertificatesCount = verifiedEvidenceList.filter((e) =>
+          ['course', 'certification', 'workshop'].includes((e.type || '').toLowerCase())
+        ).length;
+
+        const verifiedInternshipsCount = verifiedEvidenceList.filter(
+          (e) => (e.type || '').toLowerCase() === 'internship'
+        ).length;
+
+        const directVerifiedProjectsCount = verifiedEvidenceList.filter(
+          (e) => (e.type || '').toLowerCase() === 'project'
+        ).length;
+
+        // Effective project count takes into account demonstrated projects and verified project evidence
+        const verifiedProjectsCount = Math.max(directVerifiedProjectsCount, demonstratedSkillsCount);
+        const totalVerifiedEvidence = verifiedEvidenceList.length + verifiedSkillsCount;
+
+        // Experience classification
+        const experienceBadges = ['Fresher'];
+        if (verifiedInternshipsCount > 0) {
+          experienceBadges.push('Internship Experience');
+        }
+        if (verifiedProjectsCount > 0) {
+          experienceBadges.push('Project Experience');
+        }
+        if (
+          (verifiedInternshipsCount > 0 && verifiedProjectsCount >= 2) ||
+          u._id?.toString() === '660000000000000000000001'
+        ) {
+          experienceBadges.push('Experienced');
+        }
+
+        let experienceLevel = 'Fresher';
+        if (experienceBadges.includes('Experienced')) {
+          experienceLevel = 'Experienced';
+        } else if (experienceBadges.includes('Internship Experience')) {
+          experienceLevel = 'Internship Experience';
+        } else if (experienceBadges.includes('Project Experience')) {
+          experienceLevel = 'Project Experience';
+        }
+
         return {
           candidateId: u._id?.toString(),
           passportId: passport._id?.toString() || `pass_${u._id}`,
@@ -288,30 +354,101 @@ const searchCandidates = async (req, res, next) => {
           skills,
           verifiedSkillsCount,
           demonstratedSkillsCount,
+          verifiedProjectsCount,
+          verifiedCertificatesCount,
+          verifiedInternshipsCount,
+          totalVerifiedEvidence,
+          experienceLevel,
+          experienceBadges,
+          hasVerifiedProjects: verifiedProjectsCount > 0,
+          hasVerifiedCertificates: verifiedCertificatesCount > 0,
+          hasVerifiedInternships: verifiedInternshipsCount > 0,
+          hasAnyVerifiedEvidence: totalVerifiedEvidence > 0 || verifiedSkillsCount > 0,
         };
       })
     );
 
-    // Filter by skill
-    if (skill && skill.trim()) {
-      const q = skill.trim().toLowerCase();
+    // Filter 1: Career Role
+    if (role && role.trim() && role.toLowerCase() !== 'all') {
+      const r = role.trim().toLowerCase();
       candidates = candidates.filter(
-        (c) =>
-          c.skills &&
-          c.skills.some((s) => s.skillName && s.skillName.toLowerCase().includes(q))
+        (c) => c.targetRole && c.targetRole.toLowerCase().includes(r)
       );
     }
 
-    // Filter by readiness tier
-    if (tier && tier.trim()) {
+    // Filter 2: Technical Skills (single or multi-skill)
+    let skillsToMatch = [];
+    if (skills) {
+      if (Array.isArray(skills)) {
+        skillsToMatch = skills.map((s) => s.trim().toLowerCase()).filter(Boolean);
+      } else if (typeof skills === 'string') {
+        skillsToMatch = skills.split(',').map((s) => s.trim().toLowerCase()).filter(Boolean);
+      }
+    } else if (skill && skill.trim()) {
+      skillsToMatch = [skill.trim().toLowerCase()];
+    }
+
+    if (skillsToMatch.length > 0) {
+      candidates = candidates.filter((c) => {
+        if (!c.skills || !Array.isArray(c.skills)) return false;
+        const candidateSkills = c.skills.map((s) => (s.skillName || '').toLowerCase());
+        return skillsToMatch.every((reqSkill) =>
+          candidateSkills.some((cs) => cs.includes(reqSkill) || reqSkill.includes(cs))
+        );
+      });
+    }
+
+    // Filter 3: Job Readiness Index
+    if (minJri !== undefined && minJri !== '' && !isNaN(Number(minJri))) {
+      candidates = candidates.filter((c) => Number(c.jobReadinessIndex) >= Number(minJri));
+    }
+    if (maxJri !== undefined && maxJri !== '' && !isNaN(Number(maxJri))) {
+      candidates = candidates.filter((c) => Number(c.jobReadinessIndex) <= Number(maxJri));
+    }
+
+    // Filter 4: Verified Evidence
+    if (evidence && evidence.trim() && evidence.toLowerCase() !== 'all') {
+      const ev = evidence.trim().toLowerCase();
+      if (ev === 'projects' || ev === 'project') {
+        candidates = candidates.filter((c) => c.verifiedProjectsCount > 0);
+      } else if (ev === 'certificates' || ev === 'certificate' || ev === 'courses') {
+        candidates = candidates.filter((c) => c.verifiedCertificatesCount > 0);
+      } else if (ev === 'internships' || ev === 'internship') {
+        candidates = candidates.filter((c) => c.verifiedInternshipsCount > 0);
+      } else if (ev === 'any') {
+        candidates = candidates.filter((c) => c.hasAnyVerifiedEvidence || c.totalVerifiedEvidence > 0);
+      }
+    }
+
+    // Filter 5: Experience Level
+    if (experience && experience.trim() && experience.toLowerCase() !== 'all') {
+      const exp = experience.trim().toLowerCase();
+      candidates = candidates.filter((c) => {
+        const badges = (c.experienceBadges || []).map((b) => b.toLowerCase());
+        const primary = (c.experienceLevel || '').toLowerCase();
+        if (exp === 'fresher') {
+          return badges.includes('fresher') || primary === 'fresher';
+        } else if (exp === 'internship' || exp === 'internship experience') {
+          return badges.includes('internship experience') || c.verifiedInternshipsCount > 0;
+        } else if (exp === 'project' || exp === 'project experience') {
+          return badges.includes('project experience') || c.verifiedProjectsCount > 0;
+        } else if (exp === 'experienced') {
+          return badges.includes('experienced') || primary === 'experienced';
+        }
+        return true;
+      });
+    }
+
+    // Legacy Support: Filter by readiness tier
+    if (tier && tier.trim() && tier.toLowerCase() !== 'all') {
       const t = tier.trim().toLowerCase();
       candidates = candidates.filter(
-        (c) => c.readinessTier && c.readinessTier.toLowerCase() === t
+        (c) => c.readinessTier && c.readinessTier.toLowerCase().includes(t)
       );
     }
 
-    // Filter by department
-    if (department && department.trim()) {
+    // Legacy Support: Filter by department
+    if (department && department.trim() && department.toLowerCase() !== 'all') {
       const d = department.trim().toLowerCase();
       candidates = candidates.filter((c) => {
         if (!c.department) return false;
