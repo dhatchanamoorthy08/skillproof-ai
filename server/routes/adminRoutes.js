@@ -26,6 +26,7 @@ const {
   updateAssessment,
   getEvidence,
   verifyEvidence,
+  getAdminEvidenceFile,
   exportReportCSV,
   exportReportPDF,
 } = require('../controllers/adminPanelController');
@@ -78,6 +79,7 @@ router.put('/assessments/:id', updateAssessment);
 
 // 8. Evidence Verification
 router.get('/evidence', getEvidence);
+router.get('/evidence/:id/file', getAdminEvidenceFile);
 router.put('/evidence/:id/verify', verifyEvidence);
 router.patch('/evidence/:id/verify', verifyEvidence);
 

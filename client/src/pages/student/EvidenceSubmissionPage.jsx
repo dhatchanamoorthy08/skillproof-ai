@@ -260,6 +260,8 @@ export const EvidenceSubmissionPage = () => {
         setShowUploadModal(false);
         resetForm();
         fetchEvidence();
+        window.dispatchEvent(new CustomEvent('evidenceSubmitted', { detail: { timestamp: Date.now() } }));
+        localStorage.setItem('skillproof_evidence_updated', Date.now().toString());
       }
     } catch (err) {
       setAlertMsg({
@@ -298,6 +300,8 @@ export const EvidenceSubmissionPage = () => {
         setResubmitFile(null);
         setResubmitNotes('');
         fetchEvidence();
+        window.dispatchEvent(new CustomEvent('evidenceSubmitted', { detail: { timestamp: Date.now() } }));
+        localStorage.setItem('skillproof_evidence_updated', Date.now().toString());
       }
     } catch (err) {
       setAlertMsg({
@@ -315,6 +319,8 @@ export const EvidenceSubmissionPage = () => {
       await api.delete(`/students/me/evidence/${id}`);
       setAlertMsg({ type: 'success', text: 'Certificate removed successfully.' });
       fetchEvidence();
+      window.dispatchEvent(new CustomEvent('evidenceSubmitted', { detail: { timestamp: Date.now() } }));
+      localStorage.setItem('skillproof_evidence_updated', Date.now().toString());
     } catch (err) {
       setAlertMsg({ type: 'error', text: 'Failed to remove evidence record.' });
     }

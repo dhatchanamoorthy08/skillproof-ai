@@ -127,9 +127,16 @@ export const AdminPanel = () => {
   // 7. Evidence Management State
   const [evidenceList, setEvidenceList] = useState([]);
   const [evidenceFilter, setEvidenceFilter] = useState('all');
+  const [evidenceCategory, setEvidenceCategory] = useState('all');
+  const [evidenceSearch, setEvidenceSearch] = useState('');
+  const [evidenceStats, setEvidenceStats] = useState({ total: 0, pending: 0, verified: 0, rejected: 0 });
+  const [syncing, setSyncing] = useState(false);
   const [verifyModal, setVerifyModal] = useState(null);
   const [verifyStatus, setVerifyStatus] = useState('verified');
   const [verifyRemarks, setVerifyRemarks] = useState('');
+  const [previewBlobUrl, setPreviewBlobUrl] = useState(null);
+  const [previewLoading, setPreviewLoading] = useState(false);
+  const [previewError, setPreviewError] = useState(null);
 
   // 8. Reports State
   const [reportType, setReportType] = useState('users');
@@ -150,6 +157,53 @@ export const AdminPanel = () => {
   const handleLogout = () => {
     logout();
     navigate('/admin/login');
+  };
+
+  // 7. Evidence Management Fetcher (Latest submissions first)
+  const fetchEvidence = async (silent = false, isManualSync = false) => {
+    if (isManualSync) setSyncing(true);
+    try {
+      const params = {};
+      if (evidenceFilter && evidenceFilter !== 'all') params.status = evidenceFilter;
+      if (evidenceCategory && evidenceCategory !== 'all') params.type = evidenceCategory;
+      if (evidenceSearch && evidenceSearch.trim()) params.search = evidenceSearch.trim();
+
+      const res = await api.get('/admin/evidence', { params });
+      if (res.data.success) {
+        setEvidenceList(res.data.evidence || []);
+      }
+
+      // Compute or fetch global summary metrics
+      if (evidenceFilter === 'all' && evidenceCategory === 'all' && !evidenceSearch?.trim()) {
+        const allEv = res.data.evidence || [];
+        const total = allEv.length;
+        const pending = allEv.filter((e) => (e.verificationStatus || '').toLowerCase() === 'pending').length;
+        const verified = allEv.filter((e) => (e.verificationStatus || '').toLowerCase() === 'verified').length;
+        const rejected = allEv.filter((e) => ['rejected', 'needs_attention', 'rejected / needs attention'].includes((e.verificationStatus || '').toLowerCase())).length;
+        setEvidenceStats({ total, pending, verified, rejected });
+      } else {
+        const statsRes = await api.get('/admin/evidence');
+        if (statsRes.data.success) {
+          const allEv = statsRes.data.evidence || [];
+          const total = allEv.length;
+          const pending = allEv.filter((e) => (e.verificationStatus || '').toLowerCase() === 'pending').length;
+          const verified = allEv.filter((e) => (e.verificationStatus || '').toLowerCase() === 'verified').length;
+          const rejected = allEv.filter((e) => ['rejected', 'needs_attention', 'rejected / needs attention'].includes((e.verificationStatus || '').toLowerCase())).length;
+          setEvidenceStats({ total, pending, verified, rejected });
+        }
+      }
+
+      if (isManualSync) {
+        triggerFeedback('success', `Evidence synchronized successfully. ${res.data.evidence?.length || 0} submissions loaded.`);
+      }
+    } catch (err) {
+      if (!silent) {
+        console.error('Failed to load evidence records:', err);
+        triggerFeedback('error', err.response?.data?.message || 'Failed to communicate with evidence server.');
+      }
+    } finally {
+      if (isManualSync) setSyncing(false);
+    }
   };
 
   // Fetch data based on active tab
@@ -189,10 +243,7 @@ export const AdminPanel = () => {
             setAssessmentViolations(res.data.violations || []);
           }
         } else if (activeTab === 'evidence') {
-          const res = await api.get(`/admin/evidence?status=${evidenceFilter}`);
-          if (res.data.success) {
-            setEvidenceList(res.data.evidence || []);
-          }
+          await fetchEvidence(false, false);
         } else if (activeTab === 'settings') {
           const [profRes, logsRes] = await Promise.all([
             api.get('/admin/profile'),
@@ -217,7 +268,38 @@ export const AdminPanel = () => {
     };
 
     fetchData();
-  }, [activeTab, refreshTrigger, evidenceFilter]);
+  }, [activeTab, refreshTrigger, evidenceFilter, evidenceCategory, evidenceSearch]);
+
+  // Automatic Live Refresh for Evidence Submissions (Polling + Window/Storage Events)
+  useEffect(() => {
+    if (activeTab !== 'evidence') return;
+
+    // Periodic lightweight polling every 4 seconds for multi-user / external updates
+    const pollInterval = setInterval(() => {
+      fetchEvidence(true, false);
+    }, 4000);
+
+    // Cross-tab real-time listener via storage events
+    const handleStorageChange = (e) => {
+      if (e.key === 'skillproof_evidence_updated' || e.key === 'evidenceUpdated') {
+        fetchEvidence(true, false);
+      }
+    };
+
+    // Same-tab in-browser event listener
+    const handleEvidenceSubmitted = () => {
+      fetchEvidence(true, false);
+    };
+
+    window.addEventListener('storage', handleStorageChange);
+    window.addEventListener('evidenceSubmitted', handleEvidenceSubmitted);
+
+    return () => {
+      clearInterval(pollInterval);
+      window.removeEventListener('storage', handleStorageChange);
+      window.removeEventListener('evidenceSubmitted', handleEvidenceSubmitted);
+    };
+  }, [activeTab, evidenceFilter, evidenceCategory, evidenceSearch]);
 
   // ==========================================
   // USER MANAGEMENT HANDLERS
@@ -413,8 +495,46 @@ export const AdminPanel = () => {
   };
 
   // ==========================================
-  // EVIDENCE VERIFICATION HANDLERS
+  // EVIDENCE VERIFICATION & AUDIT HANDLERS
   // ==========================================
+  const handleOpenVerifyModal = async (ev) => {
+    setVerifyModal(ev);
+    setVerifyStatus(ev.verificationStatus === 'rejected' ? 'rejected' : 'verified');
+    setVerifyRemarks(ev.verificationNotes || '');
+    setPreviewBlobUrl(null);
+    setPreviewError(null);
+    setPreviewLoading(true);
+
+    try {
+      const res = await api.get(`/admin/evidence/${ev._id}/file`, {
+        responseType: 'blob',
+      });
+      const contentType = res.headers['content-type'] || 'application/pdf';
+      const blob = new Blob([res.data], { type: contentType });
+      const blobUrl = URL.createObjectURL(blob);
+      setPreviewBlobUrl(blobUrl);
+    } catch (err) {
+      console.warn('Could not load certificate file preview:', err);
+      if (err.response?.status === 404) {
+        setPreviewError('No certificate file document was attached to this submission or the file is unavailable on the storage server.');
+      } else {
+        setPreviewError('Unable to load certificate preview. You may try viewing via external link if provided.');
+      }
+    } finally {
+      setPreviewLoading(false);
+    }
+  };
+
+  const handleCloseVerifyModal = () => {
+    if (previewBlobUrl) {
+      URL.revokeObjectURL(previewBlobUrl);
+    }
+    setPreviewBlobUrl(null);
+    setPreviewError(null);
+    setPreviewLoading(false);
+    setVerifyModal(null);
+  };
+
   const handleVerifyEvidence = async () => {
     if (!verifyModal) return;
     try {
@@ -423,12 +543,14 @@ export const AdminPanel = () => {
         remarks: verifyRemarks,
       });
       if (res.data.success) {
-        triggerFeedback('success', `Evidence submission marked as ${verifyStatus}.`);
-        setVerifyModal(null);
-        setRefreshTrigger((prev) => prev + 1);
+        triggerFeedback('success', `Evidence submission marked as ${verifyStatus === 'verified' ? 'Verified & Accredited' : 'Rejected'}. Student Skill Passport updated.`);
+        handleCloseVerifyModal();
+        await fetchEvidence(false, false);
+        localStorage.setItem('skillproof_evidence_updated', Date.now().toString());
+        window.dispatchEvent(new CustomEvent('evidenceSubmitted', { detail: { timestamp: Date.now() } }));
       }
     } catch (err) {
-      triggerFeedback('error', err.response?.data?.message || 'Failed to verify evidence.');
+      triggerFeedback('error', err.response?.data?.message || 'Failed to update evidence verification status.');
     }
   };
 
@@ -767,12 +889,19 @@ export const AdminPanel = () => {
 
           <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
             <button
-              onClick={() => setRefreshTrigger((prev) => prev + 1)}
+              onClick={() => {
+                if (activeTab === 'evidence') {
+                  fetchEvidence(false, true);
+                } else {
+                  setRefreshTrigger((prev) => prev + 1);
+                }
+              }}
               style={styles.btnSecondary}
               title="Refresh Data"
+              disabled={syncing || loading}
             >
-              <RefreshCw size={14} className={loading ? 'animate-spin' : ''} />
-              Sync
+              <RefreshCw size={14} className={(loading || syncing) ? 'animate-spin' : ''} />
+              {syncing ? 'Syncing...' : 'Sync'}
             </button>
             <span
               style={{
@@ -1985,33 +2114,170 @@ export const AdminPanel = () => {
           {/* ==================================================== */}
           {activeTab === 'evidence' && (
             <div>
-              <div style={{ ...styles.card, padding: '16px 20px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <div>
-                  <h3 style={{ margin: 0, fontSize: '16px', fontWeight: 800 }}>Skill Passport Evidence Review</h3>
-                  <p style={{ margin: '4px 0 0 0', fontSize: '13px', color: '#5A6882' }}>
-                    Audit certificates, capstone projects, and GitHub repositories submitted by students.
-                  </p>
+              {/* Summary Metrics Cards */}
+              <div
+                style={{
+                  display: 'grid',
+                  gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))',
+                  gap: '16px',
+                  marginBottom: '20px',
+                }}
+              >
+                {/* Total Submitted */}
+                <div style={{ ...styles.card, margin: 0, padding: '18px 20px' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
+                    <span style={{ fontSize: '11px', fontWeight: 800, color: '#5A6882', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+                      TOTAL SUBMITTED
+                    </span>
+                    <div style={{ width: '32px', height: '32px', borderRadius: '8px', backgroundColor: 'rgba(36, 85, 214, 0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                      <FileText size={16} color="#2455D6" />
+                    </div>
+                  </div>
+                  <div style={{ fontSize: '26px', fontWeight: 800, color: '#17233D', marginBottom: '4px' }}>
+                    {evidenceStats.total}
+                  </div>
+                  <div style={{ fontSize: '12px', color: '#5A6882' }}>Across all categories</div>
                 </div>
 
-                <select
-                  value={evidenceFilter}
-                  onChange={(e) => setEvidenceFilter(e.target.value)}
-                  style={{
-                    padding: '8px 12px',
-                    borderRadius: '8px',
-                    border: '1px solid #BFC7D5',
-                    fontSize: '13px',
-                    backgroundColor: '#FFFFFF',
-                  }}
-                >
-                  <option value="all">All Submissions</option>
-                  <option value="pending">Pending Audit</option>
-                  <option value="verified">Verified</option>
-                  <option value="rejected">Rejected</option>
-                </select>
+                {/* Pending Verification */}
+                <div style={{ ...styles.card, margin: 0, padding: '18px 20px' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
+                    <span style={{ fontSize: '11px', fontWeight: 800, color: '#5A6882', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+                      PENDING VERIFICATION
+                    </span>
+                    <div style={{ width: '32px', height: '32px', borderRadius: '8px', backgroundColor: 'rgba(217, 119, 6, 0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                      <Clock size={16} color="#D97706" />
+                    </div>
+                  </div>
+                  <div style={{ fontSize: '26px', fontWeight: 800, color: '#D97706', marginBottom: '4px' }}>
+                    {evidenceStats.pending}
+                  </div>
+                  <div style={{ fontSize: '12px', color: '#5A6882' }}>Queued for reviewer audit</div>
+                </div>
+
+                {/* Verified & Approved */}
+                <div style={{ ...styles.card, margin: 0, padding: '18px 20px' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
+                    <span style={{ fontSize: '11px', fontWeight: 800, color: '#5A6882', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+                      VERIFIED &amp; APPROVED
+                    </span>
+                    <div style={{ width: '32px', height: '32px', borderRadius: '8px', backgroundColor: 'rgba(36, 85, 214, 0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                      <CheckCircle2 size={16} color="#2455D6" />
+                    </div>
+                  </div>
+                  <div style={{ fontSize: '26px', fontWeight: 800, color: '#2455D6', marginBottom: '4px' }}>
+                    {evidenceStats.verified}
+                  </div>
+                  <div style={{ fontSize: '12px', color: '#5A6882' }}>Credited to Skill Passport</div>
+                </div>
+
+                {/* Needs Attention */}
+                <div style={{ ...styles.card, margin: 0, padding: '18px 20px' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
+                    <span style={{ fontSize: '11px', fontWeight: 800, color: '#5A6882', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+                      NEEDS ATTENTION
+                    </span>
+                    <div style={{ width: '32px', height: '32px', borderRadius: '8px', backgroundColor: 'rgba(220, 38, 38, 0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                      <AlertTriangle size={16} color="#DC2626" />
+                    </div>
+                  </div>
+                  <div style={{ fontSize: '26px', fontWeight: 800, color: '#DC2626', marginBottom: '4px' }}>
+                    {evidenceStats.rejected}
+                  </div>
+                  <div style={{ fontSize: '12px', color: '#5A6882' }}>Actionable / Resubmit allowed</div>
+                </div>
               </div>
 
-              {/* Evidence Table */}
+              {/* Category Pills & Filters */}
+              <div
+                style={{
+                  ...styles.card,
+                  padding: '16px 20px',
+                  display: 'flex',
+                  justifyContent: 'space-between',
+                  alignItems: 'center',
+                  flexWrap: 'wrap',
+                  gap: '14px',
+                  marginBottom: '20px',
+                }}
+              >
+                {/* Category Pill Buttons */}
+                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+                  {[
+                    { key: 'all', label: `All Submissions (${evidenceStats.total})` },
+                    { key: 'course', label: 'Courses' },
+                    { key: 'internship', label: 'Internships' },
+                    { key: 'project', label: 'Projects & Additional' },
+                  ].map((cat) => {
+                    const isActive = evidenceCategory === cat.key;
+                    return (
+                      <button
+                        key={cat.key}
+                        onClick={() => setEvidenceCategory(cat.key)}
+                        style={{
+                          padding: '7px 14px',
+                          borderRadius: '8px',
+                          border: isActive ? '1px solid #17233D' : '1px solid #BFC7D5',
+                          backgroundColor: isActive ? '#17233D' : '#FFFFFF',
+                          color: isActive ? '#FFFFFF' : '#17233D',
+                          fontSize: '13px',
+                          fontWeight: isActive ? 700 : 500,
+                          cursor: 'pointer',
+                          transition: 'all 0.15s ease',
+                        }}
+                      >
+                        {cat.label}
+                      </button>
+                    );
+                  })}
+                </div>
+
+                {/* Search & Status Filters */}
+                <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flex: '1 1 320px', justifyContent: 'flex-end', minWidth: '280px' }}>
+                  <div style={{ position: 'relative', flex: 1, maxWidth: '280px' }}>
+                    <Search
+                      size={14}
+                      color="#5A6882"
+                      style={{ position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)' }}
+                    />
+                    <input
+                      type="text"
+                      placeholder="Search by student, skill, title..."
+                      value={evidenceSearch}
+                      onChange={(e) => setEvidenceSearch(e.target.value)}
+                      style={{
+                        width: '100%',
+                        padding: '8px 12px 8px 34px',
+                        borderRadius: '8px',
+                        border: '1px solid #BFC7D5',
+                        fontSize: '13px',
+                        backgroundColor: '#FFFFFF',
+                        boxSizing: 'border-box',
+                      }}
+                    />
+                  </div>
+
+                  <select
+                    value={evidenceFilter}
+                    onChange={(e) => setEvidenceFilter(e.target.value)}
+                    style={{
+                      padding: '8px 12px',
+                      borderRadius: '8px',
+                      border: '1px solid #BFC7D5',
+                      fontSize: '13px',
+                      backgroundColor: '#FFFFFF',
+                      minWidth: '150px',
+                    }}
+                  >
+                    <option value="all">All Statuses</option>
+                    <option value="pending">Pending Verification</option>
+                    <option value="verified">Verified</option>
+                    <option value="rejected">Rejected / Needs Attention</option>
+                  </select>
+                </div>
+              </div>
+
+              {/* Evidence Submissions Table */}
               <div style={styles.card}>
                 <div style={{ overflowX: 'auto' }}>
                   <table style={styles.table}>
@@ -2029,94 +2295,257 @@ export const AdminPanel = () => {
                     <tbody>
                       {evidenceList.length === 0 ? (
                         <tr>
-                          <td colSpan={7} style={{ ...styles.td, textAlign: 'center', color: '#5A6882' }}>
-                            No evidence submissions found for the selected filter.
+                          <td colSpan={7} style={{ ...styles.td, textAlign: 'center', padding: '36px', color: '#5A6882' }}>
+                            <FileText size={28} color="#BFC7D5" style={{ margin: '0 auto 8px auto', display: 'block' }} />
+                            No evidence submissions match the selected criteria.
                           </td>
                         </tr>
                       ) : (
-                        evidenceList.map((ev) => (
-                          <tr key={ev._id}>
-                            <td style={{ ...styles.td, fontWeight: 700 }}>
-                              {ev.student?.fullName || ev.student?.email || 'Student'}
-                            </td>
-                            <td style={styles.td}>{ev.title}</td>
-                            <td style={styles.td}>{ev.type}</td>
-                            <td style={styles.td}>{ev.issuer || ev.platform || 'Institutional'}</td>
-                            <td style={styles.td}>
-                              <span style={styles.badge(ev.verificationStatus)}>{ev.verificationStatus}</span>
-                            </td>
-                            <td style={styles.td}>{new Date(ev.createdAt).toLocaleDateString()}</td>
-                            <td style={{ ...styles.td, textAlign: 'right' }}>
-                              <button
-                                style={{ ...styles.btnPrimary, padding: '5px 10px', fontSize: '11px' }}
-                                onClick={() => {
-                                  setVerifyModal(ev);
-                                  setVerifyStatus(ev.verificationStatus === 'verified' ? 'verified' : 'verified');
-                                  setVerifyRemarks('');
-                                }}
-                              >
-                                Audit &amp; Verify
-                              </button>
-                            </td>
-                          </tr>
-                        ))
+                        evidenceList.map((ev) => {
+                          const status = (ev.verificationStatus || '').toLowerCase();
+                          let statusLabel = 'Pending Verification';
+                          if (status === 'verified') statusLabel = 'Verified';
+                          else if (status === 'rejected' || status === 'needs_attention') statusLabel = 'Rejected / Needs Attention';
+
+                          const studentName = ev.student?.fullName || ev.studentName || 'Student';
+                          const studentSub = ev.student?.email || ev.studentRollNumber || '';
+
+                          const issuer = ev.courseProvider || ev.companyName || ev.issuingOrganization || ev.issuer || ev.platform || 'Institutional';
+
+                          return (
+                            <tr key={ev._id}>
+                              <td style={{ ...styles.td, fontWeight: 700 }}>
+                                <div>{studentName}</div>
+                                {studentSub && (
+                                  <div style={{ fontSize: '11px', color: '#5A6882', fontWeight: 400 }}>{studentSub}</div>
+                                )}
+                              </td>
+                              <td style={styles.td}>
+                                <div style={{ fontWeight: 600 }}>{ev.title || ev.courseName}</div>
+                                {ev.certificateId && (
+                                  <div style={{ fontSize: '11px', color: '#5A6882' }}>ID: {ev.certificateId}</div>
+                                )}
+                              </td>
+                              <td style={styles.td}>
+                                <span
+                                  style={{
+                                    display: 'inline-block',
+                                    padding: '2px 8px',
+                                    borderRadius: '6px',
+                                    fontSize: '11px',
+                                    fontWeight: 700,
+                                    textTransform: 'uppercase',
+                                    backgroundColor: '#EAEFFA',
+                                    color: '#2455D6',
+                                  }}
+                                >
+                                  {ev.type || 'course'}
+                                </span>
+                              </td>
+                              <td style={styles.td}>{issuer}</td>
+                              <td style={styles.td}>
+                                <span style={styles.badge(status === 'rejected' || status === 'needs_attention' ? 'rejected' : status)}>
+                                  {statusLabel}
+                                </span>
+                              </td>
+                              <td style={styles.td}>
+                                {ev.createdAt || ev.submitted_at
+                                  ? new Date(ev.createdAt || ev.submitted_at).toLocaleDateString()
+                                  : 'Recently'}
+                              </td>
+                              <td style={{ ...styles.td, textAlign: 'right' }}>
+                                <button
+                                  style={{ ...styles.btnPrimary, padding: '6px 12px', fontSize: '12px' }}
+                                  onClick={() => handleOpenVerifyModal(ev)}
+                                >
+                                  <Shield size={13} />
+                                  Audit &amp; Verify
+                                </button>
+                              </td>
+                            </tr>
+                          );
+                        })
                       )}
                     </tbody>
                   </table>
                 </div>
               </div>
 
-              {/* Audit Modal */}
+              {/* Audit & Verify Modal with Certificate Preview */}
               {verifyModal && (
-                <div style={styles.modalOverlay} onClick={() => setVerifyModal(null)}>
-                  <div style={styles.modalBox} onClick={(e) => e.stopPropagation()}>
-                    <h3 style={{ margin: '0 0 14px 0', fontSize: '18px', fontWeight: 800 }}>
-                      Verify Evidence Submission
-                    </h3>
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', fontSize: '13px', marginBottom: '18px' }}>
-                      <div><strong>Student:</strong> {verifyModal.student?.fullName} ({verifyModal.student?.email})</div>
-                      <div><strong>Evidence Title:</strong> {verifyModal.title}</div>
-                      <div><strong>Type:</strong> {verifyModal.type}</div>
-                      {verifyModal.verificationUrl && (
-                        <div>
-                          <strong>Verification URL:</strong>{' '}
-                          <a href={verifyModal.verificationUrl} target="_blank" rel="noopener noreferrer" style={{ color: '#2455D6' }}>
-                            {verifyModal.verificationUrl} <ExternalLink size={12} />
-                          </a>
-                        </div>
-                      )}
+                <div style={styles.modalOverlay} onClick={handleCloseVerifyModal}>
+                  <div
+                    style={{ ...styles.modalBox, maxWidth: '780px' }}
+                    onClick={(e) => e.stopPropagation()}
+                  >
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
+                      <h3 style={{ margin: 0, fontSize: '18px', fontWeight: 800, color: '#17233D' }}>
+                        Evidence Audit &amp; Skill Verification
+                      </h3>
+                      <button
+                        onClick={handleCloseVerifyModal}
+                        style={{ border: 'none', background: 'none', cursor: 'pointer', color: '#5A6882', padding: '4px' }}
+                      >
+                        <XCircle size={20} />
+                      </button>
                     </div>
 
-                    <div style={{ marginBottom: '14px' }}>
-                      <label style={{ display: 'block', fontSize: '12px', fontWeight: 700, marginBottom: '6px' }}>
+                    {/* Student & Evidence Details Summary Grid */}
+                    <div
+                      style={{
+                        display: 'grid',
+                        gridTemplateColumns: '1fr 1fr',
+                        gap: '12px',
+                        padding: '14px',
+                        backgroundColor: '#F5F8FF',
+                        border: '1px solid #BFC7D5',
+                        borderRadius: '10px',
+                        fontSize: '12px',
+                        marginBottom: '18px',
+                      }}
+                    >
+                      <div>
+                        <div style={{ color: '#5A6882', fontSize: '11px', fontWeight: 700, textTransform: 'uppercase' }}>Student Information</div>
+                        <div style={{ fontWeight: 700, fontSize: '13px', color: '#17233D', marginTop: '2px' }}>
+                          {verifyModal.student?.fullName || verifyModal.studentName || 'Student'}
+                        </div>
+                        <div style={{ color: '#5A6882' }}>{verifyModal.student?.email || verifyModal.studentEmail || 'No email provided'}</div>
+                        {(verifyModal.student?.department || verifyModal.studentDepartment) && (
+                          <div style={{ color: '#5A6882', marginTop: '2px' }}>
+                            Dept: {verifyModal.student?.department || verifyModal.studentDepartment}
+                          </div>
+                        )}
+                      </div>
+
+                      <div>
+                        <div style={{ color: '#5A6882', fontSize: '11px', fontWeight: 700, textTransform: 'uppercase' }}>Evidence Metadata</div>
+                        <div style={{ fontWeight: 700, fontSize: '13px', color: '#17233D', marginTop: '2px' }}>
+                          {verifyModal.title || verifyModal.courseName}
+                        </div>
+                        <div style={{ color: '#5A6882' }}>
+                          Issuer: {verifyModal.courseProvider || verifyModal.companyName || verifyModal.issuingOrganization || verifyModal.issuer || verifyModal.platform || 'Institutional'}
+                          {verifyModal.certificateId && ` • ID: ${verifyModal.certificateId}`}
+                        </div>
+                        {verifyModal.associatedSkills && (
+                          <div style={{ color: '#2455D6', fontWeight: 600, marginTop: '2px' }}>
+                            Skills: {Array.isArray(verifyModal.associatedSkills) ? verifyModal.associatedSkills.join(', ') : verifyModal.associatedSkills}
+                          </div>
+                        )}
+                      </div>
+                    </div>
+
+                    {/* Certificate Preview Box */}
+                    <div style={{ marginBottom: '18px' }}>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
+                        <label style={{ fontSize: '12px', fontWeight: 700, color: '#17233D' }}>
+                          Uploaded Certificate / Document Preview
+                        </label>
+                        {previewBlobUrl && (
+                          <a
+                            href={previewBlobUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            style={{ fontSize: '12px', color: '#2455D6', fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: '4px', textDecoration: 'none' }}
+                          >
+                            <ExternalLink size={12} /> Open in New Tab
+                          </a>
+                        )}
+                      </div>
+
+                      {previewLoading ? (
+                        <div style={{ padding: '36px', textAlign: 'center', border: '1px dashed #BFC7D5', borderRadius: '8px', backgroundColor: '#F8FAFC' }}>
+                          <RefreshCw size={24} className="animate-spin" color="#2455D6" style={{ margin: '0 auto 8px auto', display: 'block' }} />
+                          <div style={{ fontSize: '13px', color: '#5A6882' }}>Fetching certificate document from secure storage...</div>
+                        </div>
+                      ) : previewError ? (
+                        <div style={{ padding: '14px', borderRadius: '8px', backgroundColor: '#FEF2F2', border: '1px solid #FECACA', color: '#991B1B', fontSize: '12px' }}>
+                          <AlertTriangle size={15} style={{ display: 'inline', marginRight: '6px', verticalAlign: 'text-bottom' }} />
+                          {previewError}
+                        </div>
+                      ) : previewBlobUrl ? (
+                        <div style={{ border: '1px solid #BFC7D5', borderRadius: '8px', overflow: 'hidden', backgroundColor: '#F8FAFC' }}>
+                          {(verifyModal.fileName?.toLowerCase().endsWith('.pdf') || (verifyModal.fileMimeType || '').includes('pdf')) ? (
+                            <iframe
+                              src={previewBlobUrl}
+                              style={{ width: '100%', height: '340px', border: 'none', backgroundColor: '#FFFFFF' }}
+                              title="Certificate Document Preview"
+                            />
+                          ) : (
+                            <div style={{ textAlign: 'center', padding: '12px', maxHeight: '340px', overflowY: 'auto' }}>
+                              <img
+                                src={previewBlobUrl}
+                                alt="Certificate Document"
+                                style={{ maxWidth: '100%', maxHeight: '310px', objectFit: 'contain', borderRadius: '4px' }}
+                              />
+                            </div>
+                          )}
+                        </div>
+                      ) : null}
+                    </div>
+
+                    {/* Verdict Selection */}
+                    <div style={{ marginBottom: '16px' }}>
+                      <label style={{ display: 'block', fontSize: '12px', fontWeight: 700, color: '#17233D', marginBottom: '6px' }}>
                         Verification Verdict
                       </label>
                       <select
                         value={verifyStatus}
                         onChange={(e) => setVerifyStatus(e.target.value)}
-                        style={{ width: '100%', padding: '9px 12px', borderRadius: '8px', border: '1px solid #BFC7D5', fontSize: '13px' }}
+                        style={{
+                          width: '100%',
+                          padding: '9px 12px',
+                          borderRadius: '8px',
+                          border: '1px solid #BFC7D5',
+                          fontSize: '13px',
+                          backgroundColor: '#FFFFFF',
+                          color: '#17233D',
+                          fontWeight: 600,
+                        }}
                       >
-                        <option value="verified">Approve &amp; Verify into Skill Passport</option>
-                        <option value="rejected">Reject Submission (Ineligible or Fraudulent)</option>
+                        <option value="verified">Approve &amp; Verify into Student Skill Passport</option>
+                        <option value="rejected">Reject Submission (Needs Attention / Ineligible)</option>
                       </select>
+                      <div style={{ fontSize: '11px', color: '#5A6882', marginTop: '4px' }}>
+                        {verifyStatus === 'verified'
+                          ? 'Approving will accredit associated skills and immediately increase the candidate’s Job Readiness Index (JRI).'
+                          : 'Rejecting will flag this submission and allow the student to review feedback and resubmit.'}
+                      </div>
                     </div>
 
+                    {/* Verification Remarks */}
                     <div style={{ marginBottom: '20px' }}>
-                      <label style={{ display: 'block', fontSize: '12px', fontWeight: 700, marginBottom: '6px' }}>
-                        Verification Comments / Remarks
+                      <label style={{ display: 'block', fontSize: '12px', fontWeight: 700, color: '#17233D', marginBottom: '6px' }}>
+                        Audit Remarks &amp; Feedback Notes
                       </label>
                       <textarea
                         rows={3}
                         value={verifyRemarks}
                         onChange={(e) => setVerifyRemarks(e.target.value)}
-                        placeholder="Add institutional audit notes explaining the verification decision..."
-                        style={{ width: '100%', padding: '9px 12px', borderRadius: '8px', border: '1px solid #BFC7D5', fontSize: '13px', boxSizing: 'border-box' }}
+                        placeholder="Add institutional audit remarks explaining the verification decision (visible to student)..."
+                        style={{
+                          width: '100%',
+                          padding: '10px 12px',
+                          borderRadius: '8px',
+                          border: '1px solid #BFC7D5',
+                          fontSize: '13px',
+                          boxSizing: 'border-box',
+                          fontFamily: 'inherit',
+                        }}
                       />
                     </div>
 
+                    {/* Action Buttons */}
                     <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px' }}>
-                      <button style={styles.btnSecondary} onClick={() => setVerifyModal(null)}>Cancel</button>
-                      <button style={styles.btnPrimary} onClick={handleVerifyEvidence}>Submit Verification</button>
+                      <button style={styles.btnSecondary} onClick={handleCloseVerifyModal}>
+                        Cancel
+                      </button>
+                      <button
+                        style={{ ...styles.btnPrimary, backgroundColor: verifyStatus === 'rejected' ? '#DC2626' : '#2455D6' }}
+                        onClick={handleVerifyEvidence}
+                      >
+                        <Check size={14} />
+                        Confirm Audit Decision
+                      </button>
                     </div>
                   </div>
                 </div>

@@ -1,4 +1,6 @@
 const mongoose = require('mongoose');
+const path = require('path');
+const fs = require('fs');
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const User = require('../models/User');
@@ -18,6 +20,7 @@ const {
   fallbackRecruiterProfiles,
   fallbackPlacementProfiles,
   fallbackPassports,
+  fallbackPassport,
   fallbackEvidence,
   fallbackAssessments,
   fallbackAssessmentAttempts,
@@ -1051,30 +1054,75 @@ const updateAssessment = async (req, res, next) => {
 // 8. EVIDENCE MANAGEMENT
 // ==========================================
 
-// @desc    Get submitted evidence for admin audit
+// @desc    Get submitted evidence for admin audit (Latest submissions first)
 // @route   GET /api/v1/admin/evidence
 // @access  Private (Admin)
 const getEvidence = async (req, res, next) => {
   try {
-    const { status } = req.query;
+    const { status, type, search } = req.query;
 
     if (mongoose.connection.readyState !== 1) {
       let list = fallbackEvidence || [];
-      if (status && status !== 'all') list = list.filter((e) => e.verificationStatus === status);
+      if (status && status !== 'all') {
+        list = list.filter((e) => (e.verificationStatus || '').toLowerCase() === status.toLowerCase());
+      }
+      if (type && type !== 'all') {
+        list = list.filter((e) => (e.type || '').toLowerCase() === type.toLowerCase());
+      }
 
-      const populated = list.map((e) => {
-        const u = (fallbackUsers || []).find((x) => x._id === e.student?.toString());
+      let populated = list.map((e) => {
+        const studentId = (e.student?._id || e.student)?.toString();
+        const u = (fallbackUsers || []).find((x) => x._id?.toString() === studentId);
+        const sp =
+          fallbackStudentProfiles?.[studentId] ||
+          (studentId === '660000000000000000000001' ? fallbackStudentProfiles?.['660000000000000000000001'] : null);
         return {
           ...e,
-          student: u ? { _id: u._id, fullName: u.fullName, email: u.email } : e.student,
+          student: {
+            _id: studentId,
+            fullName: u?.fullName || e.studentName || 'Student Candidate',
+            email: u?.email || e.studentEmail || '',
+            department: sp?.department || e.studentDepartment || 'Computer Science & Engineering',
+            rollNumber: sp?.rollNumber || e.studentRollNumber || '',
+          },
         };
       });
+
+      if (search && search.trim()) {
+        const q = search.trim().toLowerCase();
+        populated = populated.filter(
+          (e) =>
+            (e.title && e.title.toLowerCase().includes(q)) ||
+            (e.student?.fullName && e.student.fullName.toLowerCase().includes(q)) ||
+            (e.student?.email && e.student.email.toLowerCase().includes(q)) ||
+            (e.courseName && e.courseName.toLowerCase().includes(q)) ||
+            (e.companyName && e.companyName.toLowerCase().includes(q)) ||
+            (e.certificateId && e.certificateId.toLowerCase().includes(q)) ||
+            (e.type && e.type.toLowerCase().includes(q))
+        );
+      }
+
+      // Requirement 1: Display the most recently submitted evidence first (submitted_at / createdAt descending)
+      populated.sort(
+        (a, b) => new Date(b.createdAt || b.submitted_at || 0) - new Date(a.createdAt || a.submitted_at || 0)
+      );
 
       return res.json({ success: true, count: populated.length, evidence: populated });
     }
 
     const query = {};
     if (status && status !== 'all') query.verificationStatus = status;
+    if (type && type !== 'all') query.type = type;
+    if (search && search.trim()) {
+      const regex = new RegExp(search.trim(), 'i');
+      query.$or = [
+        { title: regex },
+        { courseName: regex },
+        { companyName: regex },
+        { studentName: regex },
+        { certificateId: regex },
+      ];
+    }
 
     const evidence = await Evidence.find(query).populate('student', 'fullName email').sort({ createdAt: -1 });
     res.json({ success: true, count: evidence.length, evidence });
@@ -1083,7 +1131,7 @@ const getEvidence = async (req, res, next) => {
   }
 };
 
-// @desc    Approve or reject submitted evidence
+// @desc    Approve or reject submitted evidence and update student's Skill Passport
 // @route   PUT /api/v1/admin/evidence/:id/verify
 // @access  Private (Admin)
 const verifyEvidence = async (req, res, next) => {
@@ -1096,13 +1144,55 @@ const verifyEvidence = async (req, res, next) => {
     }
 
     if (mongoose.connection.readyState !== 1) {
-      const ev = (fallbackEvidence || []).find((e) => e._id === id);
+      const ev = (fallbackEvidence || []).find((e) => e._id === id || e.id === id);
       if (!ev) return res.status(404).json({ success: false, message: 'Evidence record not found.' });
 
       ev.verificationStatus = status;
-      ev.verificationNotes = remarks || `Audited by Admin: ${status}`;
+      ev.verificationNotes = remarks || `Audited by Admin: ${status === 'verified' ? 'Approved & Accredited' : 'Rejected'}`;
       ev.verifiedBy = req.user._id;
       ev.verifiedAt = new Date();
+
+      // If approved, update student's Skill Passport immediately
+      if (status === 'verified' && ev.student) {
+        const studentId = (ev.student?._id || ev.student)?.toString();
+        const passport =
+          fallbackPassports?.[studentId] || (studentId === '660000000000000000000001' ? fallbackPassport : null);
+        if (passport) {
+          const associated = Array.isArray(ev.associatedSkills) && ev.associatedSkills.length
+            ? ev.associatedSkills
+            : [ev.relatedSkill].filter(Boolean);
+
+          associated.forEach((skillName) => {
+            const existing = (passport.skills || []).find(
+              (s) => s.skillName?.toLowerCase() === skillName.toLowerCase()
+            );
+            if (existing) {
+              existing.status = 'verified';
+              existing.statusReason = `Verified via audited ${ev.type} certificate (${ev.title}) by Admin.`;
+              if (!existing.assessmentScore || existing.assessmentScore < 85) existing.assessmentScore = 90;
+            } else {
+              passport.skills.push({
+                skillName,
+                normalizedName: skillName.toLowerCase(),
+                category: ev.type === 'course' ? 'Certifications' : 'Demonstrated Competency',
+                status: 'verified',
+                proficiency: 'Advanced',
+                assessmentScore: 90,
+                statusReason: `Verified via audited ${ev.type} certificate (${ev.title}) by Admin.`,
+              });
+            }
+          });
+
+          const verifiedSkillsCount = (passport.skills || []).filter((s) => s.status === 'verified').length;
+          passport.jobReadinessIndex = Math.min(
+            100,
+            Math.max(passport.jobReadinessIndex || 50, 60 + verifiedSkillsCount * 8)
+          );
+          if (passport.jobReadinessIndex >= 75) passport.readinessTier = 'Placement Ready';
+          else if (passport.jobReadinessIndex >= 50) passport.readinessTier = 'Developing';
+        }
+      }
+
       saveStore();
 
       logSecurityEvent({
@@ -1124,7 +1214,7 @@ const verifyEvidence = async (req, res, next) => {
       {
         $set: {
           verificationStatus: status,
-          verificationNotes: remarks || `Audited by Admin: ${status}`,
+          verificationNotes: remarks || `Audited by Admin: ${status === 'verified' ? 'Approved & Accredited' : 'Rejected'}`,
           verifiedBy: req.user._id,
           verifiedAt: new Date(),
         },
@@ -1133,6 +1223,46 @@ const verifyEvidence = async (req, res, next) => {
     );
 
     if (!evidence) return res.status(404).json({ success: false, message: 'Evidence not found.' });
+
+    // Update student's Skill Passport in MongoDB
+    if (status === 'verified' && evidence.student) {
+      const passport = await SkillPassport.findOne({ student: evidence.student });
+      if (passport) {
+        const associated = Array.isArray(evidence.associatedSkills) && evidence.associatedSkills.length
+          ? evidence.associatedSkills
+          : [evidence.relatedSkill].filter(Boolean);
+
+        associated.forEach((skillName) => {
+          const existing = passport.skills.find(
+            (s) => s.skillName.toLowerCase() === skillName.toLowerCase()
+          );
+          if (existing) {
+            existing.status = 'verified';
+            existing.statusReason = `Verified via audited ${evidence.type} certificate (${evidence.title}) by Admin.`;
+            if (!existing.assessmentScore || existing.assessmentScore < 85) existing.assessmentScore = 90;
+          } else {
+            passport.skills.push({
+              skillName,
+              normalizedName: skillName.toLowerCase(),
+              category: evidence.type === 'course' ? 'Certifications' : 'Demonstrated Competency',
+              status: 'verified',
+              proficiency: 'Advanced',
+              assessmentScore: 90,
+              statusReason: `Verified via audited ${evidence.type} certificate (${evidence.title}) by Admin.`,
+            });
+          }
+        });
+
+        const verifiedSkillsCount = passport.skills.filter((s) => s.status === 'verified').length;
+        passport.jobReadinessIndex = Math.min(
+          100,
+          Math.max(passport.jobReadinessIndex || 50, 60 + verifiedSkillsCount * 8)
+        );
+        if (passport.jobReadinessIndex >= 75) passport.readinessTier = 'Placement Ready';
+        else if (passport.jobReadinessIndex >= 50) passport.readinessTier = 'Developing';
+        await passport.save();
+      }
+    }
 
     logSecurityEvent({
       user: req.user._id,
@@ -1146,6 +1276,96 @@ const verifyEvidence = async (req, res, next) => {
     });
 
     res.json({ success: true, message: `Evidence marked as ${status}.`, evidence });
+  } catch (error) {
+    next(error);
+  }
+};
+
+// @desc    Get and stream evidence certificate document or image for admin review
+// @route   GET /api/v1/admin/evidence/:id/file
+// @access  Private (Admin)
+const getAdminEvidenceFile = async (req, res, next) => {
+  try {
+    const { id } = req.params;
+    let ev = null;
+
+    if (mongoose.connection.readyState === 1) {
+      ev = await Evidence.findById(id);
+    } else {
+      ev = (fallbackEvidence || []).find((e) => e._id?.toString() === id || e.id?.toString() === id);
+    }
+
+    if (!ev) {
+      return res.status(404).json({ success: false, message: 'Certificate evidence record not found.' });
+    }
+
+    if (!ev.fileUrl && !ev.fileName) {
+      return res.status(404).json({
+        success: false,
+        message: 'No certificate document file was uploaded for this submission.',
+      });
+    }
+
+    const uploadsDir = path.resolve(__dirname, '../uploads');
+    let resolvedFilename = '';
+
+    if (ev.fileUrl) {
+      const cleanUrl = ev.fileUrl.replace(/\\/g, '/');
+      const filenameMatch = cleanUrl.split('/uploads/')[1] || path.basename(cleanUrl);
+      resolvedFilename = filenameMatch;
+    } else if (ev.fileName) {
+      resolvedFilename = ev.fileName;
+    }
+
+    let filePath = path.join(uploadsDir, resolvedFilename);
+
+    if (!fs.existsSync(filePath)) {
+      if (fs.existsSync(uploadsDir)) {
+        const files = fs.readdirSync(uploadsDir);
+        const match = files.find(
+          (f) =>
+            f === resolvedFilename ||
+            (ev.fileName && f.endsWith(ev.fileName)) ||
+            (ev.fileName && f.includes(ev.fileName))
+        );
+        if (match) {
+          filePath = path.join(uploadsDir, match);
+        }
+      }
+    }
+
+    if (!filePath.startsWith(uploadsDir)) {
+      return res.status(403).json({ success: false, message: 'Invalid file path.' });
+    }
+
+    if (!fs.existsSync(filePath) || fs.statSync(filePath).isDirectory()) {
+      return res.status(404).json({
+        success: false,
+        message: 'Certificate file is unavailable on the storage server.',
+      });
+    }
+
+    const ext = path.extname(filePath).toLowerCase();
+    const mimeTypes = {
+      '.pdf': 'application/pdf',
+      '.jpg': 'image/jpeg',
+      '.jpeg': 'image/jpeg',
+      '.png': 'image/png',
+      '.webp': 'image/webp',
+      '.gif': 'image/gif',
+    };
+    const contentType = mimeTypes[ext] || ev.fileMimeType || 'application/octet-stream';
+
+    res.setHeader('Content-Type', contentType);
+    res.setHeader(
+      'Content-Disposition',
+      `inline; filename="${encodeURIComponent(ev.fileName || path.basename(filePath))}"`
+    );
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('X-Frame-Options', 'SAMEORIGIN');
+
+    const readStream = fs.createReadStream(filePath);
+    readStream.pipe(res);
   } catch (error) {
     next(error);
   }
@@ -1292,6 +1512,7 @@ module.exports = {
   updateAssessment,
   getEvidence,
   verifyEvidence,
+  getAdminEvidenceFile,
   exportReportCSV,
   exportReportPDF,
 };

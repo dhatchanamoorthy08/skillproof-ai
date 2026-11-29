@@ -97,6 +97,8 @@ export const SkillPassportPage = () => {
       setEvidenceUrl('');
       setEvidenceFile(null);
       fetchPassportData();
+      window.dispatchEvent(new CustomEvent('evidenceSubmitted', { detail: { timestamp: Date.now() } }));
+      localStorage.setItem('skillproof_evidence_updated', Date.now().toString());
     } catch (err) {
       alert(err.response?.data?.message || 'Failed to submit evidence.');
     }
