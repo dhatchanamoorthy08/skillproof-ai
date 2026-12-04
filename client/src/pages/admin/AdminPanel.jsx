@@ -3355,11 +3355,11 @@ export const AdminPanel = () => {
                 {/* Password Change */}
                 <div style={styles.card}>
                   <h3 style={{ margin: '0 0 14px 0', fontSize: '16px', fontWeight: 800 }}>Change Master Password</h3>
-                  <form onSubmit={handleChangeAdminPassword}>
+                  <form onSubmit={handleChangeAdminPassword} autoComplete="off">
                     {[
-                      { field: 'currentPassword', toggleKey: 'current', label: 'Current Password', isLast: false },
-                      { field: 'newPassword', toggleKey: 'next', label: 'New Password', isLast: false, minLength: 8 },
-                      { field: 'confirmPassword', toggleKey: 'confirm', label: 'Confirm New Password', isLast: true, minLength: 8 },
+                      { field: 'currentPassword', toggleKey: 'current', label: 'Current Password', isLast: false, autoComplete: 'current-password' },
+                      { field: 'newPassword', toggleKey: 'next', label: 'New Password', isLast: false, minLength: 8, autoComplete: 'new-password' },
+                      { field: 'confirmPassword', toggleKey: 'confirm', label: 'Confirm New Password', isLast: true, minLength: 8, autoComplete: 'new-password' },
                     ].map((item) => {
                       const isVisible = showPasswords[item.toggleKey];
                       return (
@@ -3372,6 +3372,7 @@ export const AdminPanel = () => {
                               type={isVisible ? 'text' : 'password'}
                               required
                               minLength={item.minLength}
+                              autoComplete={item.autoComplete}
                               value={passwordForm[item.field]}
                               onChange={(e) => setPasswordForm({ ...passwordForm, [item.field]: e.target.value })}
                               style={{

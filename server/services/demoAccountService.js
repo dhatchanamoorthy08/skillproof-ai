@@ -207,10 +207,59 @@ function ensureDemoAccountsInFallback(store) {
 }
 
 /**
+ * One-time, idempotent MongoDB cleanup for legacy non-admin login accounts.
+ * Takes a backup snapshot before deleting and strictly preserves Admin accounts
+ * as well as assessments, evidence, jobs, roadmaps, and other shared records.
+ */
+async function cleanupLegacyNonAdminAccountsInMongo() {
+  const mongoose = require('mongoose');
+  const db = mongoose.connection?.db;
+  if (!db) return;
+
+  const migrationId = 'cleanup_legacy_non_admin_accounts_20261204';
+  const migrationsCol = db.collection('system_migrations');
+  const alreadyRun = await migrationsCol.findOne({ _id: migrationId });
+  if (alreadyRun) return;
+
+  const demoEmails = DEMO_ACCOUNTS.map((acc) => acc.email.toLowerCase());
+  const targetRoles = ['student', 'recruiter', 'placement_officer'];
+
+  const legacyUsers = await User.find({
+    role: { $in: targetRoles },
+    email: { $nin: demoEmails },
+  })
+    .select('+password')
+    .lean();
+
+  if (legacyUsers.length > 0) {
+    await db.collection('system_migration_backups').insertOne({
+      migrationId,
+      backedUpAt: new Date(),
+      count: legacyUsers.length,
+      users: legacyUsers,
+    });
+
+    const legacyIds = legacyUsers.map((u) => u._id);
+    await User.deleteMany({
+      _id: { $in: legacyIds },
+      role: { $in: targetRoles },
+    });
+  }
+
+  await migrationsCol.insertOne({
+    _id: migrationId,
+    completedAt: new Date(),
+    removedCount: legacyUsers.length,
+  });
+}
+
+/**
  * Ensures the three demo accounts exist in MongoDB without creating duplicates
  * or altering existing Admin or user accounts.
  */
 async function ensureDemoAccountsInMongo() {
+  await cleanupLegacyNonAdminAccountsInMongo();
+
   for (const acc of DEMO_ACCOUNTS) {
     let user = await User.findOne({ email: acc.email.toLowerCase() });
 
