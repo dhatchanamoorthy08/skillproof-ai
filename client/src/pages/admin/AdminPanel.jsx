@@ -22,6 +22,7 @@ import {
   Download,
   Printer,
   Shield,
+  ShieldCheck,
   Key,
   Trash2,
   Edit,
