@@ -53,10 +53,10 @@ const protect = async (req, res, next) => {
       });
     }
 
-    if (req.user.status === 'suspended') {
+    if (req.user.status === 'suspended' || req.user.status === 'deactivated') {
       return res.status(403).json({
         success: false,
-        message: 'Your account has been suspended. Please contact the administrator.',
+        message: `Your account has been ${req.user.status}. Please contact the administrator.`,
       });
     }
 

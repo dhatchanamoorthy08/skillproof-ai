@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import React, { createContext, useContext, useState, useEffect, useRef } from 'react';
 import api from '../services/api';
 
 export const RESTRICTION_MESSAGE =
@@ -12,9 +12,16 @@ export const AuthProvider = ({ children }) => {
   const [token, setToken] = useState(localStorage.getItem('token') || null);
   const [loading, setLoading] = useState(true);
   const [isRestricted, setIsRestricted] = useState(false);
+  const skipNextInitRef = useRef(false);
 
-  // Check restriction status & load user session on mount
+  // Check restriction status & load user session on mount / external token changes
   useEffect(() => {
+    if (skipNextInitRef.current) {
+      skipNextInitRef.current = false;
+      setLoading(false);
+      return;
+    }
+
     const initializeAuth = async () => {
       let currentlyRestricted = false;
 
@@ -29,18 +36,9 @@ export const AuthProvider = ({ children }) => {
 
       setIsRestricted(currentlyRestricted);
 
-      // If restricted, invalidate any stale cached tokens to prevent dashboard entry
-      if (currentlyRestricted) {
-        localStorage.removeItem('token');
-        setToken(null);
+      if (!token) {
         setUser(null);
         setProfile(null);
-        setLoading(false);
-        return;
-      }
-
-      // If not restricted, restore authenticated session if token exists
-      if (!token) {
         setLoading(false);
         return;
       }
@@ -48,12 +46,21 @@ export const AuthProvider = ({ children }) => {
       try {
         const res = await api.get('/auth/me');
         if (res.data.success) {
-          setUser(res.data.user);
-          setProfile(res.data.profile);
+          if (currentlyRestricted && res.data.user?.role !== 'admin') {
+            localStorage.removeItem('token');
+            localStorage.removeItem('user');
+            setToken(null);
+            setUser(null);
+            setProfile(null);
+          } else {
+            setUser(res.data.user);
+            setProfile(res.data.profile);
+          }
         }
       } catch (err) {
         console.error('Session restoration failed:', err);
         localStorage.removeItem('token');
+        localStorage.removeItem('user');
         setToken(null);
         setUser(null);
         setProfile(null);
@@ -76,6 +83,7 @@ export const AuthProvider = ({ children }) => {
     const res = await api.post('/auth/login', { email, password });
     if (res.data.success) {
       localStorage.setItem('token', res.data.token);
+      skipNextInitRef.current = true;
       setToken(res.data.token);
       setUser(res.data.user);
 
@@ -83,6 +91,7 @@ export const AuthProvider = ({ children }) => {
       try {
         const meRes = await api.get('/auth/me');
         if (meRes.data.success) {
+          setUser(meRes.data.user);
           setProfile(meRes.data.profile);
         }
       } catch (e) {
@@ -102,8 +111,18 @@ export const AuthProvider = ({ children }) => {
       // If restricted, do not persist token to prevent unauthorized dashboard navigation
       if (!isRestricted && res.data.token) {
         localStorage.setItem('token', res.data.token);
+        skipNextInitRef.current = true;
         setToken(res.data.token);
         setUser(res.data.user);
+        try {
+          const meRes = await api.get('/auth/me');
+          if (meRes.data.success) {
+            setUser(meRes.data.user);
+            setProfile(meRes.data.profile);
+          }
+        } catch (e) {
+          // Ignored
+        }
       }
       return res.data;
     }
@@ -113,8 +132,10 @@ export const AuthProvider = ({ children }) => {
     const res = await api.post('/admin/auth/login', { email, password });
     if (res.data.success) {
       localStorage.setItem('token', res.data.token);
+      skipNextInitRef.current = true;
       setToken(res.data.token);
       setUser(res.data.user);
+      setProfile(null);
       return res.data;
     } else {
       const err = new Error(res.data.message || 'Admin authentication failed.');
@@ -125,6 +146,9 @@ export const AuthProvider = ({ children }) => {
 
   const logout = () => {
     localStorage.removeItem('token');
+    localStorage.removeItem('user');
+    sessionStorage.removeItem('token');
+    skipNextInitRef.current = true;
     setToken(null);
     setUser(null);
     setProfile(null);

@@ -1,4 +1,5 @@
 const express = require('express');
+const rateLimit = require('express-rate-limit');
 const router = express.Router();
 const {
   adminLogin,
@@ -34,8 +35,19 @@ const { protect } = require('../middleware/auth');
 const { authorize } = require('../middleware/rbac');
 const upload = require('../middleware/upload');
 
+const adminLoginLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 25,
+  message: {
+    success: false,
+    message: 'Too many admin login attempts. Please wait 15 minutes before trying again.',
+  },
+  standardHeaders: true,
+  legacyHeaders: false,
+});
+
 // Public Admin Authentication Route
-router.post('/auth/login', adminLogin);
+router.post('/auth/login', adminLoginLimiter, adminLogin);
 
 // All subsequent routes require a valid JWT and 'admin' role
 router.use(protect);

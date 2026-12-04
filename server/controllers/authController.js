@@ -13,9 +13,6 @@ const {
   fallbackRecruiterProfiles,
   fallbackPlacementProfiles,
   fallbackPassports,
-  fallbackStudentProfile,
-  fallbackRecruiterProfile,
-  fallbackPlacementProfile,
   saveStore,
 } = require('../services/fallbackStore');
 const {
@@ -223,12 +220,12 @@ const register = async (req, res, next) => {
       const salt = await bcrypt.genSalt(10);
       const hashedPassword = await bcrypt.hash(password, salt);
 
-      const userId = `66000000000000000000${Date.now().toString().slice(-4)}`;
+      const userId = new mongoose.Types.ObjectId().toString();
       const newMockUser = {
         _id: userId,
         email: normalizedEmail,
         password: hashedPassword,
-        fullName,
+        fullName: fullName.trim(),
         role,
         avatar: avatar || '',
         isEmailVerified: true,
@@ -240,7 +237,7 @@ const register = async (req, res, next) => {
       // Create role profile and default assets in persistent store
       if (role === 'student') {
         fallbackStudentProfiles[userId] = {
-          _id: `66100000000000000000${Date.now().toString().slice(-4)}`,
+          _id: new mongoose.Types.ObjectId().toString(),
           user: userId,
           rollNumber: rollNumber || `2026${Date.now().toString().slice(-4)}`,
           collegeName: collegeName || 'National Institute of Technology',
@@ -266,7 +263,7 @@ const register = async (req, res, next) => {
         };
 
         fallbackPassports[userId] = {
-          _id: `66200000000000000000${Date.now().toString().slice(-4)}`,
+          _id: new mongoose.Types.ObjectId().toString(),
           student: userId,
           skills: [
             {
@@ -304,10 +301,10 @@ const register = async (req, res, next) => {
         };
       } else if (role === 'recruiter') {
         fallbackRecruiterProfiles[userId] = {
-          _id: `66100000000000000000${Date.now().toString().slice(-4)}`,
+          _id: new mongoose.Types.ObjectId().toString(),
           user: userId,
           companyName: companyName || `${fullName}'s Organization`,
-          officialEmail: officialEmail || email,
+          officialEmail: officialEmail || normalizedEmail,
           website: website || '',
           registrationNumber: registrationNumber || '',
           industry: industry || 'Information Technology & Software Services',
@@ -327,7 +324,7 @@ const register = async (req, res, next) => {
         };
       } else if (role === 'placement_officer') {
         fallbackPlacementProfiles[userId] = {
-          _id: `66100000000000000000${Date.now().toString().slice(-4)}`,
+          _id: new mongoose.Types.ObjectId().toString(),
           user: userId,
           collegeName: collegeName || 'National Institute of Technology',
           collegeCode: collegeCode || '',
@@ -337,7 +334,7 @@ const register = async (req, res, next) => {
           employeeId: employeeId || '',
           phone: phone || '+91 98765 43210',
           website: website || '',
-          officialEmail: officialEmail || email,
+          officialEmail: officialEmail || normalizedEmail,
           country: country || 'India',
           state: state || '',
           district: district || '',
@@ -348,7 +345,7 @@ const register = async (req, res, next) => {
       }
 
       saveStore();
-      consumeVerifiedEmail(email);
+      consumeVerifiedEmail(normalizedEmail);
 
       const token = generateToken(newMockUser._id, newMockUser.email, newMockUser.role);
       return res.status(201).json({
@@ -356,15 +353,18 @@ const register = async (req, res, next) => {
         token,
         user: {
           id: newMockUser._id,
+          _id: newMockUser._id,
           email: newMockUser.email,
           fullName: newMockUser.fullName,
           role: newMockUser.role,
+          avatar: newMockUser.avatar || '',
+          status: newMockUser.status,
         },
       });
     }
 
     // Check if user exists
-    const existingUser = await User.findOne({ email });
+    const existingUser = await User.findOne({ email: normalizedEmail });
     if (existingUser) {
       return res.status(400).json({
         success: false,
@@ -374,9 +374,9 @@ const register = async (req, res, next) => {
 
     // Create user
     const user = await User.create({
-      email,
+      email: normalizedEmail,
       password,
-      fullName,
+      fullName: fullName.trim(),
       role,
       avatar: avatar || '',
       isEmailVerified: true,
@@ -430,7 +430,7 @@ const register = async (req, res, next) => {
       await RecruiterProfile.create({
         user: user._id,
         companyName: companyName || `${fullName}'s Organization`,
-        officialEmail: officialEmail || email,
+        officialEmail: officialEmail || normalizedEmail,
         website: website || '',
         registrationNumber: registrationNumber || '',
         industry: industry || 'Information Technology & Software Services',
@@ -459,7 +459,7 @@ const register = async (req, res, next) => {
         employeeId: employeeId || '',
         phone: phone || '+91 98765 43210',
         website: website || '',
-        officialEmail: officialEmail || email,
+        officialEmail: officialEmail || normalizedEmail,
         country: country || 'India',
         state: state || '',
         district: district || '',
@@ -469,7 +469,7 @@ const register = async (req, res, next) => {
       });
     }
 
-    consumeVerifiedEmail(email);
+    consumeVerifiedEmail(normalizedEmail);
     const token = generateToken(user._id, user.email, user.role);
 
     res.status(201).json({
@@ -477,9 +477,12 @@ const register = async (req, res, next) => {
       token,
       user: {
         id: user._id,
+        _id: user._id,
         email: user.email,
         fullName: user.fullName,
         role: user.role,
+        avatar: user.avatar || '',
+        status: user.status || 'active',
       },
     });
   } catch (error) {
@@ -487,21 +490,22 @@ const register = async (req, res, next) => {
   }
 };
 
-// @desc    Authenticate user & get token
+// @desc    Authenticate user & get token (supports email or user ID / roll number / employee ID)
 // @route   POST /api/v1/auth/login
 // @access  Public
 const login = async (req, res, next) => {
   try {
-    const { email, password } = req.body;
+    const { email, identifier, userId, password } = req.body;
+    const rawIdentifier = (email || identifier || userId || '').trim();
 
-    if (!email || !password) {
+    if (!rawIdentifier || !password) {
       return res.status(400).json({
         success: false,
-        message: 'Please provide both email and password.',
+        message: 'Please provide both your User ID / Email and password.',
       });
     }
 
-    const normalizedEmail = (email || '').trim().toLowerCase();
+    const normalizedIdentifier = rawIdentifier.toLowerCase();
 
     // Temporary restriction on Student, HR Recruiter, and Placement Officer dashboards
     if (isDashboardRestricted()) {
@@ -513,17 +517,34 @@ const login = async (req, res, next) => {
     }
 
     if (mongoose.connection.readyState !== 1) {
-      // Offline fallback login - find by normalized email, including placement/officer alias
-      let matched = (fallbackUsers || []).find((u) => u.email.toLowerCase() === normalizedEmail);
-      if (!matched && (normalizedEmail === 'placement@skillproof.ai' || normalizedEmail === 'officer@skillproof.ai')) {
-        matched = (fallbackUsers || []).find(
-          (u) => u.email.toLowerCase() === 'placement@skillproof.ai' || u.email.toLowerCase() === 'officer@skillproof.ai'
+      // Offline store login - find by email, user _id, student rollNumber, or officer employeeId
+      let matched = (fallbackUsers || []).find(
+        (u) =>
+          (u.email && u.email.toLowerCase() === normalizedIdentifier) ||
+          (u._id && u._id.toString() === rawIdentifier)
+      );
+
+      if (!matched && !normalizedIdentifier.includes('@')) {
+        const studentMatch = Object.values(fallbackStudentProfiles || {}).find(
+          (sp) => sp.rollNumber && sp.rollNumber.trim().toLowerCase() === normalizedIdentifier
         );
+        if (studentMatch && studentMatch.user) {
+          matched = (fallbackUsers || []).find((u) => u._id === studentMatch.user);
+        }
+      }
+
+      if (!matched && !normalizedIdentifier.includes('@')) {
+        const placementMatch = Object.values(fallbackPlacementProfiles || {}).find(
+          (pp) => pp.employeeId && pp.employeeId.trim().toLowerCase() === normalizedIdentifier
+        );
+        if (placementMatch && placementMatch.user) {
+          matched = (fallbackUsers || []).find((u) => u._id === placementMatch.user);
+        }
       }
 
       if (!matched) {
         logSecurityEvent({
-          userEmail: normalizedEmail,
+          userEmail: normalizedIdentifier,
           action: 'LOGIN_FAILED',
           resourceType: 'AUTH',
           details: { reason: 'User not found' },
@@ -531,35 +552,28 @@ const login = async (req, res, next) => {
         });
         return res.status(401).json({
           success: false,
-          message: 'Invalid email or password credentials.',
+          message: 'Invalid User ID / Email or password.',
         });
       }
 
-      let isMatch = false;
-      const targetHash =
-        matched.password && (matched.password.startsWith('$2a$') || matched.password.startsWith('$2b$'))
-          ? matched.password
-          : '$2a$10$szOfS8nvaTI1LtccbNIk0.BAxbEDGJ6pKRM5iO1nmk7ACvoJ9crPi';
-
-      isMatch = await bcrypt.compare(password, targetHash);
-
-      // Support universal platform password (Password@123) for verified user accounts
-      if (!isMatch) {
-        isMatch = await bcrypt.compare(
-          password,
-          '$2a$10$szOfS8nvaTI1LtccbNIk0.BAxbEDGJ6pKRM5iO1nmk7ACvoJ9crPi'
-        );
+      if (matched.status === 'suspended' || matched.status === 'deactivated') {
+        logSecurityEvent({
+          user: matched._id,
+          userEmail: matched.email,
+          userRole: matched.role,
+          action: 'LOGIN_BLOCKED_INACTIVE',
+          resourceType: 'AUTH',
+          details: { status: matched.status },
+          ipAddress: req.ip,
+        });
+        return res.status(403).json({
+          success: false,
+          message: `Your account is ${matched.status}. Please contact support.`,
+        });
       }
 
-      // Support legacy unhashed password if stored, and auto-upgrade to bcrypt hash
-      if (!isMatch && matched.password === password) {
-        isMatch = true;
-        matched.password = await bcrypt.hash(password, 10);
-        saveStore();
-      } else if (isMatch && (!matched.password || !matched.password.startsWith('$2a$'))) {
-        matched.password = targetHash;
-        saveStore();
-      }
+      const hasValidHash = typeof matched.password === 'string' && /^\$2[aby]\$/.test(matched.password);
+      const isMatch = hasValidHash ? await bcrypt.compare(password, matched.password) : false;
 
       if (!isMatch) {
         logSecurityEvent({
@@ -573,7 +587,7 @@ const login = async (req, res, next) => {
         });
         return res.status(401).json({
           success: false,
-          message: 'Invalid email or password credentials.',
+          message: 'Invalid User ID / Email or password.',
         });
       }
 
@@ -592,25 +606,45 @@ const login = async (req, res, next) => {
         token,
         user: {
           id: matched._id,
+          _id: matched._id,
           email: matched.email,
           fullName: matched.fullName,
           role: matched.role,
+          avatar: matched.avatar || '',
+          status: matched.status || 'active',
         },
       });
     }
 
     // MongoDB connection mode
-    const searchConditions = [{ email: normalizedEmail }];
-    if (normalizedEmail === 'placement@skillproof.ai') {
-      searchConditions.push({ email: 'officer@skillproof.ai' });
-    } else if (normalizedEmail === 'officer@skillproof.ai') {
-      searchConditions.push({ email: 'placement@skillproof.ai' });
+    let user = null;
+    if (normalizedIdentifier.includes('@')) {
+      user = await User.findOne({ email: normalizedIdentifier }).select('+password');
+    } else {
+      if (mongoose.Types.ObjectId.isValid(rawIdentifier)) {
+        user = await User.findById(rawIdentifier).select('+password');
+      }
+      if (!user) {
+        const sp = await StudentProfile.findOne({
+          rollNumber: new RegExp(`^${rawIdentifier.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`, 'i'),
+        });
+        if (sp) {
+          user = await User.findById(sp.user).select('+password');
+        }
+      }
+      if (!user) {
+        const pp = await PlacementOfficerProfile.findOne({
+          employeeId: new RegExp(`^${rawIdentifier.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`, 'i'),
+        });
+        if (pp) {
+          user = await User.findById(pp.user).select('+password');
+        }
+      }
     }
 
-    const user = await User.findOne({ $or: searchConditions }).select('+password');
     if (!user) {
       logSecurityEvent({
-        userEmail: normalizedEmail,
+        userEmail: normalizedIdentifier,
         action: 'LOGIN_FAILED',
         resourceType: 'AUTH',
         details: { reason: 'User not found in DB' },
@@ -618,17 +652,27 @@ const login = async (req, res, next) => {
       });
       return res.status(401).json({
         success: false,
-        message: 'Invalid email or password credentials.',
+        message: 'Invalid User ID / Email or password.',
       });
     }
 
-    let isMatch = await user.matchPassword(password);
-    if (!isMatch) {
-      isMatch = await bcrypt.compare(
-        password,
-        '$2a$10$szOfS8nvaTI1LtccbNIk0.BAxbEDGJ6pKRM5iO1nmk7ACvoJ9crPi'
-      );
+    if (user.status === 'suspended' || user.status === 'deactivated') {
+      logSecurityEvent({
+        user: user._id,
+        userEmail: user.email,
+        userRole: user.role,
+        action: 'LOGIN_BLOCKED_INACTIVE',
+        resourceType: 'AUTH',
+        details: { status: user.status },
+        ipAddress: req.ip,
+      });
+      return res.status(403).json({
+        success: false,
+        message: `Your account is ${user.status}. Please contact support.`,
+      });
     }
+
+    const isMatch = await user.matchPassword(password);
     if (!isMatch) {
       logSecurityEvent({
         user: user._id,
@@ -641,22 +685,7 @@ const login = async (req, res, next) => {
       });
       return res.status(401).json({
         success: false,
-        message: 'Invalid email or password credentials.',
-      });
-    }
-
-    if (user.status === 'suspended') {
-      logSecurityEvent({
-        user: user._id,
-        userEmail: user.email,
-        userRole: user.role,
-        action: 'LOGIN_BLOCKED_SUSPENDED',
-        resourceType: 'AUTH',
-        ipAddress: req.ip,
-      });
-      return res.status(403).json({
-        success: false,
-        message: 'Your account has been suspended. Please contact support.',
+        message: 'Invalid User ID / Email or password.',
       });
     }
 
@@ -676,9 +705,12 @@ const login = async (req, res, next) => {
       token,
       user: {
         id: user._id,
+        _id: user._id,
         email: user.email,
         fullName: user.fullName,
         role: user.role,
+        avatar: user.avatar || '',
+        status: user.status || 'active',
       },
     });
   } catch (error) {
@@ -695,17 +727,18 @@ const getMe = async (req, res, next) => {
       const user = req.user;
       let profile = null;
       if (user.role === 'student') {
-        profile = fallbackStudentProfiles[user._id] || fallbackStudentProfile;
+        profile = fallbackStudentProfiles[user._id] || null;
       } else if (user.role === 'recruiter') {
-        profile = fallbackRecruiterProfiles[user._id] || fallbackRecruiterProfile;
+        profile = fallbackRecruiterProfiles[user._id] || null;
       } else if (user.role === 'placement_officer') {
-        profile = fallbackPlacementProfiles[user._id] || fallbackPlacementProfile;
+        profile = fallbackPlacementProfiles[user._id] || null;
       }
 
       return res.json({
         success: true,
         user: {
           id: user._id,
+          _id: user._id,
           email: user.email,
           fullName: user.fullName,
           role: user.role,
@@ -717,6 +750,13 @@ const getMe = async (req, res, next) => {
     }
 
     const user = await User.findById(req.user.id || req.user._id);
+    if (!user) {
+      return res.status(401).json({
+        success: false,
+        message: 'User account not found.',
+      });
+    }
+
     let profile = null;
 
     if (user.role === 'student') {
@@ -731,6 +771,7 @@ const getMe = async (req, res, next) => {
       success: true,
       user: {
         id: user._id,
+        _id: user._id,
         email: user.email,
         fullName: user.fullName,
         role: user.role,

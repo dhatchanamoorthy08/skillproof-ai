@@ -2,18 +2,12 @@ import React, { useState, useEffect } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { SkillProofLogo } from '../../components/SkillProofLogo';
 import {
-  Sparkles,
   Eye,
   EyeOff,
-  AlertCircle,
   ArrowRight,
   Mail,
   Lock,
-  GraduationCap,
-  Building2,
-  Users,
   ShieldAlert,
-  ShieldCheck,
 } from 'lucide-react';
 import { useAuth, RESTRICTION_MESSAGE } from '../../context/AuthContext';
 
@@ -27,6 +21,12 @@ export const Login = () => {
   const { login, isRestricted } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
+
+  // Ensure credential fields start empty on mount
+  useEffect(() => {
+    setEmail('');
+    setPassword('');
+  }, []);
 
   // If redirected from a protected URL attempt, immediately display the restriction message
   useEffect(() => {
@@ -47,10 +47,16 @@ export const Login = () => {
       return;
     }
 
+    const trimmedIdentifier = email.trim();
+    if (!trimmedIdentifier || !password) {
+      setError('Please enter your User ID / Email and password.');
+      return;
+    }
+
     setLoading(true);
 
     try {
-      const data = await login(email, password);
+      const data = await login(trimmedIdentifier, password);
       const role = data.user.role;
       if (role === 'admin') {
         navigate('/admin');
@@ -77,12 +83,6 @@ export const Login = () => {
     } finally {
       setLoading(false);
     }
-  };
-
-  const autofillDemo = (demoEmail, demoPassword) => {
-    setEmail(demoEmail);
-    setPassword(demoPassword);
-    setError('');
   };
 
   return (
@@ -121,7 +121,7 @@ export const Login = () => {
           </p>
         </div>
 
-        {/* Temporary Restriction Alert Banner */}
+        {/* Alert Banner */}
         {error && (
           <div
             style={{
@@ -145,37 +145,45 @@ export const Login = () => {
         )}
 
         {/* Login Form */}
-        <form onSubmit={handleLogin}>
+        <form onSubmit={handleLogin} autoComplete="off">
           <div className="form-group">
-            <label className="form-label" style={{ display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
-              <Mail size={14} color="var(--text-muted)" /> Email Address
+            <label htmlFor="login-identifier" className="form-label" style={{ display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
+              <Mail size={14} color="var(--text-muted)" /> User ID / Email
             </label>
             <input
-              type="email"
+              id="login-identifier"
+              name="loginIdentifier"
+              type="text"
               className="form-control"
-              placeholder="e.g. name@university.edu"
+              placeholder="Enter your email or user ID"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
+              autoComplete="off"
+              spellCheck={false}
               required
             />
           </div>
 
           <div className="form-group">
-            <label className="form-label" style={{ display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
+            <label htmlFor="login-password" className="form-label" style={{ display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
               <Lock size={14} color="var(--text-muted)" /> Password
             </label>
             <div style={{ position: 'relative' }}>
               <input
+                id="login-password"
+                name="loginPassword"
                 type={showPassword ? 'text' : 'password'}
                 className="form-control"
                 placeholder="Enter your password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
+                autoComplete="new-password"
                 required
                 style={{ paddingRight: '2.5rem' }}
               />
               <button
                 type="button"
+                aria-label={showPassword ? 'Hide password' : 'Show password'}
                 onClick={() => setShowPassword(!showPassword)}
                 style={{
                   position: 'absolute',
@@ -204,52 +212,6 @@ export const Login = () => {
             <ArrowRight size={17} />
           </button>
         </form>
-
-        {/* 1-Click Demo Accounts */}
-        <div style={{ marginTop: '2rem', paddingTop: '1.5rem', borderTop: '1px solid var(--border-light)' }}>
-          <div
-            style={{
-              fontSize: '0.72rem',
-              fontWeight: 700,
-              color: 'var(--text-muted)',
-              textTransform: 'uppercase',
-              letterSpacing: '0.06em',
-              textAlign: 'center',
-              marginBottom: '0.85rem',
-            }}
-          >
-            One-Click Demo Portals
-          </div>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '0.5rem' }}>
-            <button
-              type="button"
-              className="btn btn-secondary btn-sm"
-              onClick={() => autofillDemo('student@skillproof.ai', 'Password@123')}
-              style={{ fontSize: '0.78rem', gap: '0.3rem', padding: '0.45rem 0.5rem' }}
-            >
-              <GraduationCap size={14} color="#2455D6" />
-              <span>Student</span>
-            </button>
-            <button
-              type="button"
-              className="btn btn-secondary btn-sm"
-              onClick={() => autofillDemo('recruiter@skillproof.ai', 'Password@123')}
-              style={{ fontSize: '0.78rem', gap: '0.3rem', padding: '0.45rem 0.5rem' }}
-            >
-              <Building2 size={14} color="#2455D6" />
-              <span>Recruiter</span>
-            </button>
-            <button
-              type="button"
-              className="btn btn-secondary btn-sm"
-              onClick={() => autofillDemo('placement@skillproof.ai', 'Password@123')}
-              style={{ fontSize: '0.78rem', gap: '0.3rem', padding: '0.45rem 0.5rem' }}
-            >
-              <Users size={14} color="#17233D" />
-              <span>Placement</span>
-            </button>
-          </div>
-        </div>
 
         <div style={{ textAlign: 'center', marginTop: '1.75rem', fontSize: '0.875rem', color: 'var(--text-muted)' }}>
           Don't have an account yet?{' '}

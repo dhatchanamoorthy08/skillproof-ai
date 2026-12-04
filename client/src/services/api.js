@@ -36,11 +36,15 @@ api.interceptors.response.use(
   (response) => response,
   (error) => {
     if (error.response && error.response.status === 401) {
-      // If unauthorized and not on login page, clear token
-      if (!window.location.pathname.includes('/login') && !window.location.pathname.includes('/register')) {
+      const pathname = window.location.pathname;
+      const requestUrl = error.config?.url || '';
+      const isPublicPage = pathname === '/' || pathname.includes('/login') || pathname.includes('/register');
+      const isAuthCheck = requestUrl.includes('/auth/me') || requestUrl.includes('/auth/login') || requestUrl.includes('/admin/auth/login');
+
+      if (!isPublicPage && !isAuthCheck) {
         localStorage.removeItem('token');
         localStorage.removeItem('user');
-        window.location.href = '/login';
+        window.location.href = pathname.startsWith('/admin') ? '/admin/login' : '/login';
       }
     }
     return Promise.reject(error);

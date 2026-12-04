@@ -3110,7 +3110,7 @@ export const AdminPanel = () => {
                         required
                         value={newAdminForm.email}
                         onChange={(e) => setNewAdminForm({ ...newAdminForm, email: e.target.value })}
-                        placeholder="newadmin@skillproof.ai"
+                        placeholder="Enter administrator email"
                         style={{ width: '100%', padding: '9px 12px', borderRadius: '8px', border: '1px solid #BFC7D5', fontSize: '13px', boxSizing: 'border-box' }}
                       />
                     </div>
@@ -3120,9 +3120,10 @@ export const AdminPanel = () => {
                     <input
                       type="password"
                       required
+                      minLength={8}
                       value={newAdminForm.password}
                       onChange={(e) => setNewAdminForm({ ...newAdminForm, password: e.target.value })}
-                      placeholder="&bull;&bull;&bull;&bull;&bull;&bull;&bull;&bull;"
+                      placeholder="Minimum 8 characters"
                       style={{ width: '100%', padding: '9px 12px', borderRadius: '8px', border: '1px solid #BFC7D5', fontSize: '13px', boxSizing: 'border-box' }}
                     />
                   </div>

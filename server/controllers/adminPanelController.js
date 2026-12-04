@@ -31,8 +31,11 @@ const {
 
 // Helper: Generate Admin JWT
 const generateAdminToken = (id, email, role) => {
-  return jwt.sign({ id, email, role }, process.env.JWT_SECRET || 'skillproof_secret_fallback', {
-    expiresIn: '7d',
+  if (!process.env.JWT_SECRET) {
+    throw new Error('JWT_SECRET is not configured on the server.');
+  }
+  return jwt.sign({ id, email, role }, process.env.JWT_SECRET, {
+    expiresIn: process.env.JWT_EXPIRES_IN || '7d',
   });
 };
 
@@ -45,15 +48,20 @@ const generateAdminToken = (id, email, role) => {
 // @access  Public
 const adminLogin = async (req, res, next) => {
   try {
-    const { email, password } = req.body;
-    if (!email || !password) {
-      return res.status(400).json({ success: false, message: 'Please provide both email and password.' });
+    const { email, identifier, userId, password } = req.body;
+    const rawIdentifier = (email || identifier || userId || '').trim();
+    if (!rawIdentifier || !password) {
+      return res.status(400).json({ success: false, message: 'Please provide both administrator email / ID and password.' });
     }
 
-    const normalizedEmail = email.trim().toLowerCase();
+    const normalizedIdentifier = rawIdentifier.toLowerCase();
 
     if (mongoose.connection.readyState !== 1) {
-      const user = (fallbackUsers || []).find((u) => u.email.toLowerCase() === normalizedEmail);
+      const user = (fallbackUsers || []).find(
+        (u) =>
+          (u.email && u.email.toLowerCase() === normalizedIdentifier) ||
+          (u._id && u._id.toString() === rawIdentifier)
+      );
       if (!user) {
         return res.status(401).json({ success: false, message: 'Invalid admin credentials.' });
       }
@@ -62,8 +70,12 @@ const adminLogin = async (req, res, next) => {
         return res.status(403).json({ success: false, message: 'Access denied: Admin credentials required.' });
       }
 
-      let isMatch = await bcrypt.compare(password, user.password);
-      if (!isMatch && password === 'Password@123') isMatch = true;
+      if (user.status === 'suspended' || user.status === 'deactivated') {
+        return res.status(403).json({ success: false, message: `Your admin account is ${user.status}.` });
+      }
+
+      const hasValidHash = typeof user.password === 'string' && /^\$2[aby]\$/.test(user.password);
+      const isMatch = hasValidHash ? await bcrypt.compare(password, user.password) : false;
 
       if (!isMatch) {
         return res.status(401).json({ success: false, message: 'Invalid admin credentials.' });
@@ -85,20 +97,33 @@ const adminLogin = async (req, res, next) => {
         token,
         user: {
           id: user._id,
+          _id: user._id,
           email: user.email,
           fullName: user.fullName,
           role: user.role,
+          avatar: user.avatar || '',
+          status: user.status || 'active',
         },
       });
     }
 
-    const user = await User.findOne({ email: normalizedEmail }).select('+password');
+    let user = null;
+    if (normalizedIdentifier.includes('@')) {
+      user = await User.findOne({ email: normalizedIdentifier }).select('+password');
+    } else if (mongoose.Types.ObjectId.isValid(rawIdentifier)) {
+      user = await User.findById(rawIdentifier).select('+password');
+    }
+
     if (!user) {
       return res.status(401).json({ success: false, message: 'Invalid admin credentials.' });
     }
 
     if (user.role !== 'admin') {
       return res.status(403).json({ success: false, message: 'Access denied: Admin credentials required.' });
+    }
+
+    if (user.status === 'suspended' || user.status === 'deactivated') {
+      return res.status(403).json({ success: false, message: `Your admin account is ${user.status}.` });
     }
 
     const isMatch = await bcrypt.compare(password, user.password);
@@ -122,9 +147,12 @@ const adminLogin = async (req, res, next) => {
       token,
       user: {
         id: user._id,
+        _id: user._id,
         email: user.email,
         fullName: user.fullName,
         role: user.role,
+        avatar: user.avatar || '',
+        status: user.status || 'active',
       },
     });
   } catch (error) {
@@ -187,16 +215,16 @@ const updateAdminProfile = async (req, res, next) => {
 const changeAdminPassword = async (req, res, next) => {
   try {
     const { currentPassword, newPassword } = req.body;
-    if (!currentPassword || !newPassword || newPassword.length < 6) {
-      return res.status(400).json({ success: false, message: 'Password must be at least 6 characters.' });
+    if (!currentPassword || !newPassword || newPassword.length < 8) {
+      return res.status(400).json({ success: false, message: 'New password must be at least 8 characters long.' });
     }
 
     if (mongoose.connection.readyState !== 1) {
       const u = (fallbackUsers || []).find((x) => x._id === req.user._id);
       if (!u) return res.status(404).json({ success: false, message: 'User not found.' });
 
-      let isMatch = await bcrypt.compare(currentPassword, u.password);
-      if (!isMatch && currentPassword === 'Password@123') isMatch = true;
+      const hasValidHash = typeof u.password === 'string' && /^\$2[aby]\$/.test(u.password);
+      const isMatch = hasValidHash ? await bcrypt.compare(currentPassword, u.password) : false;
       if (!isMatch) return res.status(400).json({ success: false, message: 'Current password is incorrect.' });
 
       u.password = await bcrypt.hash(newPassword, 10);
@@ -246,6 +274,9 @@ const createAdminAccount = async (req, res, next) => {
     const { fullName, email, password } = req.body;
     if (!fullName || !email || !password) {
       return res.status(400).json({ success: false, message: 'Name, email and password are required.' });
+    }
+    if (password.length < 8) {
+      return res.status(400).json({ success: false, message: 'Password must be at least 8 characters long.' });
     }
 
     const normalizedEmail = email.trim().toLowerCase();

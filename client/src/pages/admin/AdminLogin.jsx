@@ -1,31 +1,39 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
-import { ShieldCheck, Lock, Mail, ArrowRight, AlertCircle, Key, CheckCircle } from 'lucide-react';
+import { Lock, Mail, ArrowRight, AlertCircle, CheckCircle, Eye, EyeOff } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { SkillProofLogo } from '../../components/SkillProofLogo';
 
 export const AdminLogin = () => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const { adminLogin } = useAuth();
   const navigate = useNavigate();
 
-  const handleFillDemo = () => {
-    setEmail('admin@skillproof.ai');
-    setPassword('Password@123');
-    setError('');
-  };
+  // Ensure credential fields always open empty on mount
+  useEffect(() => {
+    setEmail('');
+    setPassword('');
+  }, []);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError('');
+
+    const trimmedIdentifier = email.trim();
+    if (!trimmedIdentifier || !password) {
+      setError('Please enter your administrator User ID / Email and password.');
+      return;
+    }
+
     setSubmitting(true);
 
     try {
-      await adminLogin(email, password);
-      navigate('/admin/dashboard');
+      await adminLogin(trimmedIdentifier, password);
+      navigate('/admin');
     } catch (err) {
       setError(err.response?.data?.message || err.message || 'Authentication failed. Please verify admin credentials.');
     } finally {
@@ -82,50 +90,8 @@ export const AdminLogin = () => {
             SkillProof AI Admin
           </h1>
           <p style={{ fontSize: '13px', color: '#5A6882', margin: 0 }}>
-            Website Owner &amp; Freelancer Administrative Portal
+            Authorized Administrator Sign In
           </p>
-        </div>
-
-        {/* Demo Credentials Quick-Fill Banner */}
-        <div
-          style={{
-            backgroundColor: '#F5F8FF',
-            border: '1px solid #BFC7D5',
-            borderRadius: '10px',
-            padding: '12px 14px',
-            marginBottom: '20px',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-          }}
-        >
-          <div>
-            <div style={{ fontSize: '12px', fontWeight: 700, color: '#17233D' }}>
-              Owner Demo Credentials
-            </div>
-            <div style={{ fontSize: '11px', color: '#5A6882' }}>
-              admin@skillproof.ai &bull; Password@123
-            </div>
-          </div>
-          <button
-            type="button"
-            onClick={handleFillDemo}
-            style={{
-              backgroundColor: '#17233D',
-              color: '#FFFFFF',
-              border: 'none',
-              borderRadius: '6px',
-              padding: '6px 10px',
-              fontSize: '11px',
-              fontWeight: 600,
-              cursor: 'pointer',
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '4px',
-            }}
-          >
-            <Key size={12} color="#2455D6" /> Auto-Fill
-          </button>
         </div>
 
         {/* Error Alert */}
@@ -150,7 +116,7 @@ export const AdminLogin = () => {
         )}
 
         {/* Login Form */}
-        <form onSubmit={handleSubmit}>
+        <form onSubmit={handleSubmit} autoComplete="off">
           <div style={{ marginBottom: '16px' }}>
             <label
               htmlFor="admin-email"
@@ -162,7 +128,7 @@ export const AdminLogin = () => {
                 marginBottom: '6px',
               }}
             >
-              Administrator Email
+              User ID / Email
             </label>
             <div style={{ position: 'relative' }}>
               <Mail
@@ -172,11 +138,14 @@ export const AdminLogin = () => {
               />
               <input
                 id="admin-email"
-                type="email"
+                name="adminIdentifier"
+                type="text"
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="admin@skillproof.ai"
+                placeholder="Enter your email or user ID"
+                autoComplete="off"
+                spellCheck={false}
                 style={{
                   width: '100%',
                   padding: '10px 12px 10px 38px',
@@ -203,7 +172,7 @@ export const AdminLogin = () => {
                 marginBottom: '6px',
               }}
             >
-              Admin Password
+              Password
             </label>
             <div style={{ position: 'relative' }}>
               <Lock
@@ -213,14 +182,16 @@ export const AdminLogin = () => {
               />
               <input
                 id="admin-password"
-                type="password"
+                name="adminPassword"
+                type={showPassword ? 'text' : 'password'}
                 required
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                placeholder="&bull;&bull;&bull;&bull;&bull;&bull;&bull;&bull;"
+                placeholder="Enter your password"
+                autoComplete="new-password"
                 style={{
                   width: '100%',
-                  padding: '10px 12px 10px 38px',
+                  padding: '10px 38px 10px 38px',
                   borderRadius: '8px',
                   border: '1px solid #BFC7D5',
                   backgroundColor: '#FFFFFF',
@@ -230,6 +201,25 @@ export const AdminLogin = () => {
                   outline: 'none',
                 }}
               />
+              <button
+                type="button"
+                aria-label={showPassword ? 'Hide password' : 'Show password'}
+                onClick={() => setShowPassword(!showPassword)}
+                style={{
+                  position: 'absolute',
+                  right: '10px',
+                  top: '50%',
+                  transform: 'translateY(-50%)',
+                  background: 'none',
+                  border: 'none',
+                  color: '#5A6882',
+                  cursor: 'pointer',
+                  display: 'flex',
+                  padding: 0,
+                }}
+              >
+                {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+              </button>
             </div>
           </div>
 

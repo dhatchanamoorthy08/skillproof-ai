@@ -9,54 +9,6 @@
       "status": "active"
     },
     {
-      "_id": "660000000000000000000006",
-      "email": "placement@skillproof.ai",
-      "password": "$2a$10$szOfS8nvaTI1LtccbNIk0.BAxbEDGJ6pKRM5iO1nmk7ACvoJ9crPi",
-      "fullName": "Dr. Aris Thorne",
-      "role": "placement_officer",
-      "status": "active"
-    },
-    {
-      "_id": "660000000000000000000002",
-      "email": "atrisk@skillproof.ai",
-      "fullName": "Rohan Verma",
-      "role": "student",
-      "status": "active",
-      "password": "$2a$10$szOfS8nvaTI1LtccbNIk0.BAxbEDGJ6pKRM5iO1nmk7ACvoJ9crPi"
-    },
-    {
-      "_id": "660000000000000000000001",
-      "email": "student@skillproof.ai",
-      "fullName": "Aarav Mehta",
-      "role": "student",
-      "status": "active",
-      "password": "$2a$10$szOfS8nvaTI1LtccbNIk0.BAxbEDGJ6pKRM5iO1nmk7ACvoJ9crPi"
-    },
-    {
-      "_id": "660000000000000000000003",
-      "email": "recruiter@skillproof.ai",
-      "fullName": "Elena Rostova",
-      "role": "recruiter",
-      "status": "active",
-      "password": "$2a$10$szOfS8nvaTI1LtccbNIk0.BAxbEDGJ6pKRM5iO1nmk7ACvoJ9crPi"
-    },
-    {
-      "_id": "660000000000000000000004",
-      "email": "pending@skillproof.ai",
-      "fullName": "Marcus Vance",
-      "role": "recruiter",
-      "status": "active",
-      "password": "$2a$10$szOfS8nvaTI1LtccbNIk0.BAxbEDGJ6pKRM5iO1nmk7ACvoJ9crPi"
-    },
-    {
-      "_id": "660000000000000000000005",
-      "email": "officer@skillproof.ai",
-      "fullName": "Dr. Aris Thorne",
-      "role": "placement_officer",
-      "status": "active",
-      "password": "$2a$10$szOfS8nvaTI1LtccbNIk0.BAxbEDGJ6pKRM5iO1nmk7ACvoJ9crPi"
-    },
-    {
       "_id": "660000000000000000008809",
       "email": "recruiter_1791734988693@nexis.com",
       "password": "$2a$10$FZ/QcH.AJ2pwv9TAu4.AyulVZYcQ.IMFsFzPU3K2K/4kLR/Dq45la",
@@ -86,17 +38,6 @@
       "createdAt": "2026-10-14T02:52:16.449Z"
     },
     {
-      "_id": "660000000000000000001746",
-      "email": "newtestuser_1792233281605@example.com",
-      "password": "$2a$10$4sCFbv.hR17jT5iWb1ZCo.Rjoy0QRsYG9lwLZaqxWujocjLbvK1Ca",
-      "fullName": "Test New Student",
-      "role": "student",
-      "avatar": "",
-      "isEmailVerified": true,
-      "status": "active",
-      "createdAt": "2026-10-17T10:34:41.746Z"
-    },
-    {
       "_id": "660000000000000000002167",
       "email": "recruiter_1793197561986@techcorp.io",
       "password": "$2a$10$LU/K7btiEjPX4nxfGsZcKeW8asuc2pvyZlduRU6WuLPBFZeKtUQWW",
@@ -117,17 +58,6 @@
       "isEmailVerified": true,
       "status": "active",
       "createdAt": "2026-10-28T14:26:02.268Z"
-    },
-    {
-      "_id": "660000000000000000007555",
-      "email": "newtestuser_1793335707446@example.com",
-      "password": "$2a$10$UFYeTLODBJ9ZivUtKSgChOJqmgVkBNiSG.0EHBeHpwQgxa5v4w7He",
-      "fullName": "Test Candidate",
-      "role": "student",
-      "avatar": "",
-      "isEmailVerified": true,
-      "status": "active",
-      "createdAt": "2026-10-30T04:48:27.555Z"
     }
   ],
   "studentProfiles": {

@@ -360,8 +360,8 @@ export const Register = () => {
       return;
     }
 
-    if (password.length < 6) {
-      setError('Password must be at least 6 characters long.');
+    if (password.length < 8) {
+      setError('Password must be at least 8 characters long for account security.');
       return;
     }
 
@@ -494,7 +494,7 @@ export const Register = () => {
       if (serverMsg) {
         setError(serverMsg);
       } else if (!err.response) {
-        setError('Cannot reach server API. Please ensure the backend is running at http://localhost:5000.');
+        setError('Cannot reach SkillProof AI server API. Please check your connection and try again.');
       } else {
         setError('Failed to create account. Please check your information and try again.');
       }
@@ -542,13 +542,13 @@ export const Register = () => {
           </p>
         </div>
 
-        {/* Role Selector Tabs */}
+        {/* Role Selector Tabs (Student & HR Recruiter self-registration) */}
         <div
           style={{
             display: 'grid',
-            gridTemplateColumns: '1fr 1fr 1fr',
-            gap: '0.5rem',
-            marginBottom: '1.75rem',
+            gridTemplateColumns: '1fr 1fr',
+            gap: '0.75rem',
+            marginBottom: '0.75rem',
           }}
         >
           <button
@@ -564,7 +564,7 @@ export const Register = () => {
               flexDirection: 'column',
               alignItems: 'center',
               gap: '0.35rem',
-              fontSize: '0.8rem',
+              fontSize: '0.85rem',
               fontWeight: 600,
               cursor: 'pointer',
             }}
@@ -586,7 +586,7 @@ export const Register = () => {
               flexDirection: 'column',
               alignItems: 'center',
               gap: '0.35rem',
-              fontSize: '0.8rem',
+              fontSize: '0.85rem',
               fontWeight: 600,
               cursor: 'pointer',
             }}
@@ -594,29 +594,10 @@ export const Register = () => {
             <Building2 size={20} />
             HR Recruiter
           </button>
-
-          <button
-            type="button"
-            onClick={() => setRole('placement_officer')}
-            style={{
-              padding: '0.75rem 0.5rem',
-              borderRadius: 'var(--radius-md)',
-              border: role === 'placement_officer' ? '2px solid var(--secondary)' : '1px solid var(--border-light)',
-              background: role === 'placement_officer' ? '#F5F8FF' : '#ffffff',
-              color: role === 'placement_officer' ? 'var(--secondary)' : 'var(--text-muted)',
-              display: 'flex',
-              flexDirection: 'column',
-              alignItems: 'center',
-              gap: '0.35rem',
-              fontSize: '0.8rem',
-              fontWeight: 600,
-              cursor: 'pointer',
-            }}
-          >
-            <Users size={20} />
-            Placement
-          </button>
         </div>
+        <p style={{ textAlign: 'center', fontSize: '0.75rem', color: 'var(--text-muted)', margin: '0 0 1.5rem' }}>
+          Campus Placement Officer and Admin accounts are provisioned directly by institutional administration.
+        </p>
 
         {/* Error Notification */}
         {error && (
@@ -817,8 +798,9 @@ export const Register = () => {
                 className="form-control"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
+                placeholder="Minimum 8 characters"
                 required
-                minLength={6}
+                minLength={8}
                 autoComplete="new-password"
               />
             </div>
@@ -830,8 +812,9 @@ export const Register = () => {
                 className="form-control"
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
+                placeholder="Re-enter password"
                 required
-                minLength={6}
+                minLength={8}
                 autoComplete="new-password"
               />
             </div>
