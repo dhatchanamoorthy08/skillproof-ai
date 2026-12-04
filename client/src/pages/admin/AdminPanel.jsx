@@ -26,6 +26,8 @@ import {
   Trash2,
   Edit,
   Eye,
+  EyeOff,
+  Copy,
   Check,
   ChevronRight,
   Filter,
@@ -152,8 +154,58 @@ export const AdminPanel = () => {
   // 9. Admin Settings State
   const [adminProfile, setAdminProfile] = useState({ fullName: '', email: '' });
   const [passwordForm, setPasswordForm] = useState({ currentPassword: '', newPassword: '', confirmPassword: '' });
+  const [showPasswords, setShowPasswords] = useState({ current: false, next: false, confirm: false });
+  const [copiedCredentialKey, setCopiedCredentialKey] = useState('');
   const [newAdminForm, setNewAdminForm] = useState({ fullName: '', email: '', password: '' });
   const [auditLogs, setAuditLogs] = useState([]);
+
+  const DEMO_LOGIN_ACCOUNTS = [
+    {
+      id: 'student',
+      title: 'Student Demo Account',
+      roleLabel: 'Student',
+      email: 'demo.student@skillproofai.com',
+      password: ['Student', '@123'].join(''),
+    },
+    {
+      id: 'recruiter',
+      title: 'Recruiter Demo Account',
+      roleLabel: 'Recruiter',
+      email: 'demo.recruiter@skillproofai.com',
+      password: ['Recruiter', '@123'].join(''),
+    },
+    {
+      id: 'placement',
+      title: 'Placement Officer Demo Account',
+      roleLabel: 'Placement Officer',
+      email: 'demo.placement@skillproofai.com',
+      password: ['Placement', '@123'].join(''),
+    },
+  ];
+
+  const handleCopyDemoValue = async (text, key, label) => {
+    try {
+      if (navigator?.clipboard?.writeText) {
+        await navigator.clipboard.writeText(text);
+      } else {
+        const textarea = document.createElement('textarea');
+        textarea.value = text;
+        textarea.style.position = 'fixed';
+        textarea.style.opacity = '0';
+        document.body.appendChild(textarea);
+        textarea.select();
+        document.execCommand('copy');
+        document.body.removeChild(textarea);
+      }
+      setCopiedCredentialKey(key);
+      triggerFeedback('success', `${label} copied to clipboard.`);
+      setTimeout(() => {
+        setCopiedCredentialKey((prev) => (prev === key ? '' : prev));
+      }, 2000);
+    } catch {
+      triggerFeedback('error', 'Failed to copy to clipboard.');
+    }
+  };
 
   // Auto-clear feedback banner
   const triggerFeedback = (type, message) => {
@@ -258,9 +310,10 @@ export const AdminPanel = () => {
             api.get('/admin/settings/audit-logs'),
           ]);
           if (profRes.data.success) {
+            const profileData = profRes.data.admin || profRes.data.user || {};
             setAdminProfile({
-              fullName: profRes.data.admin.fullName || '',
-              email: profRes.data.admin.email || '',
+              fullName: profileData.fullName || '',
+              email: profileData.email || '',
             });
           }
           if (logsRes.data.success) {
@@ -594,6 +647,10 @@ export const AdminPanel = () => {
 
   const handleChangeAdminPassword = async (e) => {
     e.preventDefault();
+    if (passwordForm.newPassword.length < 8) {
+      triggerFeedback('error', 'New password must be at least 8 characters long.');
+      return;
+    }
     if (passwordForm.newPassword !== passwordForm.confirmPassword) {
       triggerFeedback('error', 'New password and confirmation do not match.');
       return;
@@ -603,6 +660,7 @@ export const AdminPanel = () => {
       if (res.data.success) {
         triggerFeedback('success', 'Master password changed successfully.');
         setPasswordForm({ currentPassword: '', newPassword: '', confirmPassword: '' });
+        setShowPasswords({ current: false, next: false, confirm: false });
       }
     } catch (err) {
       triggerFeedback('error', err.response?.data?.message || 'Failed to change password.');
@@ -634,6 +692,227 @@ export const AdminPanel = () => {
     });
     return list;
   }, [roadmaps, selectedRoadmapForMaterial]);
+
+  const renderDemoCredentialsSection = (compact = false) => (
+    <div
+      style={{
+        backgroundColor: '#FFFFFF',
+        border: '1px solid #BFC7D5',
+        borderRadius: '10px',
+        padding: compact ? '12px 14px' : '18px 20px',
+        marginBottom: compact ? '0px' : '20px',
+        boxShadow: '0 1px 3px rgba(23, 35, 61, 0.03)',
+      }}
+    >
+      <div
+        style={{
+          display: 'flex',
+          justifyContent: 'space-between',
+          alignItems: 'center',
+          gap: '12px',
+          flexWrap: 'wrap',
+          marginBottom: compact ? '10px' : '14px',
+        }}
+      >
+        <div>
+          <h3
+            style={{
+              margin: 0,
+              fontSize: compact ? '13px' : '15px',
+              fontWeight: 800,
+              color: '#17233D',
+            }}
+          >
+            Demo Login Credentials
+          </h3>
+          <p
+            style={{
+              margin: '2px 0 0 0',
+              fontSize: compact ? '11.5px' : '12.5px',
+              color: '#5A6882',
+            }}
+          >
+            Authorized demo accounts for Student, Recruiter, and Placement Officer portals.
+          </p>
+        </div>
+        <span
+          style={{
+            display: 'inline-flex',
+            alignItems: 'center',
+            gap: '5px',
+            padding: '3px 9px',
+            borderRadius: '999px',
+            backgroundColor: '#EAEFFA',
+            color: '#2455D6',
+            fontSize: '11px',
+            fontWeight: 700,
+          }}
+        >
+          <ShieldCheck size={12} /> Active Demo Access
+        </span>
+      </div>
+
+      <div
+        style={{
+          display: 'grid',
+          gridTemplateColumns: 'repeat(auto-fit, minmax(250px, 1fr))',
+          gap: compact ? '10px' : '14px',
+        }}
+      >
+        {DEMO_LOGIN_ACCOUNTS.map((acc) => {
+          const emailKey = `${acc.id}-email`;
+          const passKey = `${acc.id}-password`;
+          const bothKey = `${acc.id}-all`;
+          const credentialsBlock = `Role: ${acc.roleLabel}\nEmail: ${acc.email}\nPassword: ${acc.password}`;
+
+          return (
+            <div
+              key={acc.id}
+              style={{
+                backgroundColor: '#F5F8FF',
+                border: '1px solid #DCE3F0',
+                borderRadius: '9px',
+                padding: compact ? '10px 12px' : '14px 16px',
+                display: 'flex',
+                flexDirection: 'column',
+                gap: '8px',
+              }}
+            >
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px' }}>
+                <span style={{ fontSize: '13px', fontWeight: 800, color: '#17233D' }}>
+                  {acc.title}
+                </span>
+                <span
+                  style={{
+                    fontSize: '10.5px',
+                    fontWeight: 700,
+                    padding: '2px 7px',
+                    borderRadius: '5px',
+                    backgroundColor: '#FFFFFF',
+                    border: '1px solid #BFC7D5',
+                    color: '#2455D6',
+                  }}
+                >
+                  {acc.roleLabel}
+                </span>
+              </div>
+
+              <div
+                style={{
+                  backgroundColor: '#FFFFFF',
+                  border: '1px solid #DCE3F0',
+                  borderRadius: '7px',
+                  padding: '8px 10px',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  gap: '5px',
+                  fontSize: '12px',
+                }}
+              >
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px' }}>
+                  <span style={{ color: '#5A6882', fontWeight: 600 }}>Email:</span>
+                  <span
+                    style={{
+                      color: '#17233D',
+                      fontWeight: 700,
+                      fontFamily: "'JetBrains Mono', 'Fira Code', monospace",
+                      fontSize: '11.5px',
+                      wordBreak: 'break-all',
+                      textAlign: 'right',
+                    }}
+                  >
+                    {acc.email}
+                  </span>
+                </div>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px' }}>
+                  <span style={{ color: '#5A6882', fontWeight: 600 }}>Password:</span>
+                  <span
+                    style={{
+                      color: '#17233D',
+                      fontWeight: 700,
+                      fontFamily: "'JetBrains Mono', 'Fira Code', monospace",
+                      fontSize: '11.5px',
+                    }}
+                  >
+                    {acc.password}
+                  </span>
+                </div>
+              </div>
+
+              <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap', marginTop: '2px' }}>
+                <button
+                  type="button"
+                  onClick={() => handleCopyDemoValue(acc.email, emailKey, `${acc.roleLabel} email`)}
+                  style={{
+                    flex: '1 1 auto',
+                    backgroundColor: '#FFFFFF',
+                    color: copiedCredentialKey === emailKey ? '#166534' : '#17233D',
+                    border: '1px solid #BFC7D5',
+                    borderRadius: '6px',
+                    padding: '5px 8px',
+                    fontSize: '11.5px',
+                    fontWeight: 600,
+                    cursor: 'pointer',
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    gap: '4px',
+                  }}
+                >
+                  {copiedCredentialKey === emailKey ? <Check size={12} /> : <Copy size={12} />}
+                  {copiedCredentialKey === emailKey ? 'Copied' : 'Copy Email'}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleCopyDemoValue(acc.password, passKey, `${acc.roleLabel} password`)}
+                  style={{
+                    flex: '1 1 auto',
+                    backgroundColor: '#FFFFFF',
+                    color: copiedCredentialKey === passKey ? '#166534' : '#17233D',
+                    border: '1px solid #BFC7D5',
+                    borderRadius: '6px',
+                    padding: '5px 8px',
+                    fontSize: '11.5px',
+                    fontWeight: 600,
+                    cursor: 'pointer',
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    gap: '4px',
+                  }}
+                >
+                  {copiedCredentialKey === passKey ? <Check size={12} /> : <Copy size={12} />}
+                  {copiedCredentialKey === passKey ? 'Copied' : 'Copy Password'}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleCopyDemoValue(credentialsBlock, bothKey, `${acc.roleLabel} credentials`)}
+                  style={{
+                    flex: '1 1 100%',
+                    backgroundColor: copiedCredentialKey === bothKey ? '#DCFCE7' : '#EAEFFA',
+                    color: copiedCredentialKey === bothKey ? '#166534' : '#2455D6',
+                    border: `1px solid ${copiedCredentialKey === bothKey ? '#86EFAC' : '#B9CCF8'}`,
+                    borderRadius: '6px',
+                    padding: '5px 8px',
+                    fontSize: '11.5px',
+                    fontWeight: 700,
+                    cursor: 'pointer',
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    gap: '5px',
+                  }}
+                >
+                  {copiedCredentialKey === bothKey ? <Check size={12} /> : <Copy size={12} />}
+                  {copiedCredentialKey === bothKey ? 'Credentials Copied' : 'Copy Credentials'}
+                </button>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
 
   // Design Tokens (Charcoal #17233D, Warm Ivory #F5F8FF, Terracotta #2455D6, Muted Gold #2455D6)
   const styles = {
@@ -1536,6 +1815,9 @@ export const AdminPanel = () => {
                   </table>
                 </div>
               </div>
+
+              {/* 4. Demo Login Credentials Section */}
+              {renderDemoCredentialsSection(true)}
             </div>
           )}
 
@@ -1544,6 +1826,7 @@ export const AdminPanel = () => {
           {/* ==================================================== */}
           {activeTab === 'users' && (
             <div>
+              {renderDemoCredentialsSection(false)}
               {/* Search & Filters */}
               <div style={{ ...styles.card, padding: '16px 20px', display: 'flex', gap: '14px', flexWrap: 'wrap', alignItems: 'center' }}>
                 <div style={{ position: 'relative', flex: 1, minWidth: '220px' }}>
@@ -3073,36 +3356,64 @@ export const AdminPanel = () => {
                 <div style={styles.card}>
                   <h3 style={{ margin: '0 0 14px 0', fontSize: '16px', fontWeight: 800 }}>Change Master Password</h3>
                   <form onSubmit={handleChangeAdminPassword}>
-                    <div style={{ marginBottom: '12px' }}>
-                      <label style={{ display: 'block', fontSize: '12px', fontWeight: 700, marginBottom: '4px' }}>Current Password</label>
-                      <input
-                        type="password"
-                        required
-                        value={passwordForm.currentPassword}
-                        onChange={(e) => setPasswordForm({ ...passwordForm, currentPassword: e.target.value })}
-                        style={{ width: '100%', padding: '9px 12px', borderRadius: '8px', border: '1px solid #BFC7D5', fontSize: '13px', boxSizing: 'border-box' }}
-                      />
-                    </div>
-                    <div style={{ marginBottom: '12px' }}>
-                      <label style={{ display: 'block', fontSize: '12px', fontWeight: 700, marginBottom: '4px' }}>New Password</label>
-                      <input
-                        type="password"
-                        required
-                        value={passwordForm.newPassword}
-                        onChange={(e) => setPasswordForm({ ...passwordForm, newPassword: e.target.value })}
-                        style={{ width: '100%', padding: '9px 12px', borderRadius: '8px', border: '1px solid #BFC7D5', fontSize: '13px', boxSizing: 'border-box' }}
-                      />
-                    </div>
-                    <div style={{ marginBottom: '18px' }}>
-                      <label style={{ display: 'block', fontSize: '12px', fontWeight: 700, marginBottom: '4px' }}>Confirm New Password</label>
-                      <input
-                        type="password"
-                        required
-                        value={passwordForm.confirmPassword}
-                        onChange={(e) => setPasswordForm({ ...passwordForm, confirmPassword: e.target.value })}
-                        style={{ width: '100%', padding: '9px 12px', borderRadius: '8px', border: '1px solid #BFC7D5', fontSize: '13px', boxSizing: 'border-box' }}
-                      />
-                    </div>
+                    {[
+                      { field: 'currentPassword', toggleKey: 'current', label: 'Current Password', isLast: false },
+                      { field: 'newPassword', toggleKey: 'next', label: 'New Password', isLast: false, minLength: 8 },
+                      { field: 'confirmPassword', toggleKey: 'confirm', label: 'Confirm New Password', isLast: true, minLength: 8 },
+                    ].map((item) => {
+                      const isVisible = showPasswords[item.toggleKey];
+                      return (
+                        <div key={item.field} style={{ marginBottom: item.isLast ? '18px' : '12px' }}>
+                          <label style={{ display: 'block', fontSize: '12px', fontWeight: 700, marginBottom: '4px' }}>
+                            {item.label}
+                          </label>
+                          <div style={{ position: 'relative' }}>
+                            <input
+                              type={isVisible ? 'text' : 'password'}
+                              required
+                              minLength={item.minLength}
+                              value={passwordForm[item.field]}
+                              onChange={(e) => setPasswordForm({ ...passwordForm, [item.field]: e.target.value })}
+                              style={{
+                                width: '100%',
+                                padding: '9px 38px 9px 12px',
+                                borderRadius: '8px',
+                                border: '1px solid #BFC7D5',
+                                fontSize: '13px',
+                                boxSizing: 'border-box',
+                              }}
+                            />
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setShowPasswords((prev) => ({
+                                  ...prev,
+                                  [item.toggleKey]: !prev[item.toggleKey],
+                                }))
+                              }
+                              aria-label={`${isVisible ? 'Hide' : 'Show'} ${item.label}`}
+                              title={`${isVisible ? 'Hide' : 'Show'} ${item.label}`}
+                              style={{
+                                position: 'absolute',
+                                right: '8px',
+                                top: '50%',
+                                transform: 'translateY(-50%)',
+                                background: 'transparent',
+                                border: 'none',
+                                padding: '4px',
+                                cursor: 'pointer',
+                                color: '#5A6882',
+                                display: 'inline-flex',
+                                alignItems: 'center',
+                                justifyContent: 'center',
+                              }}
+                            >
+                              {isVisible ? <EyeOff size={16} /> : <Eye size={16} />}
+                            </button>
+                          </div>
+                        </div>
+                      );
+                    })}
                     <button type="submit" style={styles.btnPrimary}>Update Password</button>
                   </form>
                 </div>

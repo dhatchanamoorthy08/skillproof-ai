@@ -1,4 +1,5 @@
 const mongoose = require('mongoose');
+const { ensureDemoAccountsInMongo } = require('../services/demoAccountService');
 
 // Configure Mongoose to prevent buffering queries when disconnected
 mongoose.set('bufferCommands', false);
@@ -19,6 +20,11 @@ const connectDB = async () => {
     });
     isConnected = true;
     console.log(`[MongoDB] Connected successfully to: ${conn.connection.host}/${conn.connection.name}`);
+    try {
+      await ensureDemoAccountsInMongo();
+    } catch (seedErr) {
+      console.warn('[MongoDB Demo Seed Warning]', seedErr.message);
+    }
   } catch (error) {
     console.warn(`[MongoDB Connection Warning] Could not connect to MongoDB at ${mongoUri}`);
     console.warn('[MongoDB] Running seamlessly with in-memory zero-config fallback storage.');

@@ -9,55 +9,34 @@
       "status": "active"
     },
     {
-      "_id": "660000000000000000008809",
-      "email": "recruiter_1791734988693@nexis.com",
-      "password": "$2a$10$FZ/QcH.AJ2pwv9TAu4.AyulVZYcQ.IMFsFzPU3K2K/4kLR/Dq45la",
-      "fullName": "Sarah Connor",
-      "role": "recruiter",
-      "status": "active",
-      "createdAt": "2026-10-11T16:09:48.809Z"
-    },
-    {
-      "_id": "660000000000000000000093",
-      "email": "dharani44@gmail.com",
-      "password": "$2a$10$nrJU7vDX74dmLpkIS.sEV.I.Fv3i4fl2jgSdZNNFVRvgsNamBqlb6",
-      "fullName": "dharani",
-      "role": "recruiter",
-      "status": "active",
-      "createdAt": "2026-10-11T17:29:50.093Z"
-    },
-    {
-      "_id": "660000000000000000006449",
-      "email": "palanidhatchana@gmail.com",
-      "password": "$2a$10$dMbxityhmLFEF7JbR24miuPzhd/pE4jUeTIATza3nGWcR5RDhnxay",
-      "fullName": "Dhatchanamoorthy p",
+      "_id": "660000000000000000009001",
+      "email": "demo.student@skillproofai.com",
+      "password": "$2a$10$i6/Qscy1HKsiT0z4SXCWeeBUAz/vSXF6IyWbmxJLLRjYNNjtlFccq",
+      "fullName": "SkillProof Demo Student",
       "role": "student",
-      "avatar": "",
       "isEmailVerified": true,
       "status": "active",
-      "createdAt": "2026-10-14T02:52:16.449Z"
+      "createdAt": "2026-12-04T13:35:22.661Z"
     },
     {
-      "_id": "660000000000000000002167",
-      "email": "recruiter_1793197561986@techcorp.io",
-      "password": "$2a$10$LU/K7btiEjPX4nxfGsZcKeW8asuc2pvyZlduRU6WuLPBFZeKtUQWW",
-      "fullName": "Sarah Jenkins",
+      "_id": "660000000000000000009002",
+      "email": "demo.recruiter@skillproofai.com",
+      "password": "$2a$10$XvgB/FvmV5ZCQRryCfJ/meSsIqKhRGicfqTz4NQsM2BALFtmYfwyK",
+      "fullName": "SkillProof Demo Recruiter",
       "role": "recruiter",
-      "avatar": "data:image/png;base64,mockavatar",
       "isEmailVerified": true,
       "status": "active",
-      "createdAt": "2026-10-28T14:26:02.167Z"
+      "createdAt": "2026-12-04T13:35:22.731Z"
     },
     {
-      "_id": "660000000000000000002268",
-      "email": "tpo_1793197561986@nit.edu",
-      "password": "$2a$10$gwJPO6tauzDP3VFGCjWVbuazZgr7WCranKuLWBAUG5tJK/jM6vN9i",
-      "fullName": "Dr. Ramesh Sundaram",
+      "_id": "660000000000000000009003",
+      "email": "demo.placement@skillproofai.com",
+      "password": "$2a$10$G2RxsN5UxqJFA/4ELJAXIOfojPZCr6ayNSIUmEnQ9mIqkTIG.MhVq",
+      "fullName": "SkillProof Demo Placement Officer",
       "role": "placement_officer",
-      "avatar": "data:image/png;base64,mocktpoavatar",
       "isEmailVerified": true,
       "status": "active",
-      "createdAt": "2026-10-28T14:26:02.268Z"
+      "createdAt": "2026-12-04T13:35:22.799Z"
     }
   ],
   "studentProfiles": {
@@ -208,6 +187,35 @@
       "profileCompletion": 80,
       "placementStatus": "unplaced",
       "mentoringNotes": []
+    },
+    "660000000000000000009001": {
+      "_id": "661000000000000000009001",
+      "user": "660000000000000000009001",
+      "rollNumber": "DEMO2026001",
+      "collegeName": "National Institute of Technology",
+      "degree": "B.Tech",
+      "department": "Computer Science & Engineering",
+      "batch": "2026",
+      "cgpa": "8.7",
+      "dob": "2004-05-15",
+      "country": "India",
+      "state": "Tamil Nadu",
+      "district": "Chennai",
+      "city": "Chennai",
+      "pincode": "600001",
+      "address": "Campus Academic Block, Chennai",
+      "avatar": "",
+      "phone": "",
+      "bio": "Aspiring Full Stack Developer showcasing SkillProof AI verified competencies.",
+      "targetRole": "Full Stack Developer",
+      "links": {
+        "github": "",
+        "linkedin": "",
+        "portfolio": ""
+      },
+      "profileCompletion": 80,
+      "placementStatus": "unplaced",
+      "mentoringNotes": []
     }
   },
   "recruiterProfiles": {
@@ -262,6 +270,28 @@
       "hiringDomains": "Full Stack, AI/ML, Cloud & DevOps",
       "verificationStatus": "approved",
       "verificationStep": 2
+    },
+    "660000000000000000009002": {
+      "_id": "661000000000000000009002",
+      "user": "660000000000000000009002",
+      "companyName": "Nexis Cloud & AI Labs",
+      "officialEmail": "demo.recruiter@skillproofai.com",
+      "website": "https://nexiscloud.io",
+      "registrationNumber": "CIN-U72200KA2021PTC148892",
+      "industry": "Information Technology & Software Services",
+      "companySize": "201-500",
+      "designation": "Senior HR Manager",
+      "phone": "",
+      "location": "Bangalore, India",
+      "country": "India",
+      "state": "Karnataka",
+      "district": "Bengaluru Urban",
+      "city": "Bangalore",
+      "pincode": "560001",
+      "address": "Tech Park Tower B, Bangalore",
+      "hiringDomains": "Full Stack, Cloud & AI Systems",
+      "verificationStatus": "approved",
+      "verificationStep": 2
     }
   },
   "placementProfiles": {
@@ -294,6 +324,25 @@
       "collegeName": "National Institute of Technology",
       "designation": "Director of University Placements & Career Affairs",
       "department": "Central Placement Office"
+    },
+    "660000000000000000009003": {
+      "_id": "661000000000000000009003",
+      "user": "660000000000000000009003",
+      "collegeName": "National Institute of Technology",
+      "collegeCode": "NIT-DEMO-01",
+      "institutionType": "Autonomous Engineering Institute",
+      "designation": "Head of Training & Placement",
+      "department": "Central Placement Office",
+      "employeeId": "TPO-DEMO-01",
+      "phone": "",
+      "website": "",
+      "officialEmail": "demo.placement@skillproofai.com",
+      "country": "India",
+      "state": "Tamil Nadu",
+      "district": "Chennai",
+      "city": "Chennai",
+      "pincode": "600001",
+      "address": "Training & Placement Cell, Academic Campus"
     }
   },
   "passports": {
@@ -627,6 +676,52 @@
           "text": "Take your first technical assessment to upgrade your Skill Passport to Assessed tier.",
           "actionType": "assessment",
           "targetSkill": "Full Stack Web Engineering"
+        }
+      ]
+    },
+    "660000000000000000009001": {
+      "_id": "662000000000000000009001",
+      "student": "660000000000000000009001",
+      "skills": [
+        {
+          "skillName": "JavaScript",
+          "normalizedName": "javascript",
+          "category": "Languages",
+          "status": "verified",
+          "proficiency": "Advanced",
+          "assessmentScore": 88,
+          "statusReason": "Verified via foundational JavaScript diagnostic assessment."
+        },
+        {
+          "skillName": "React",
+          "normalizedName": "react",
+          "category": "Frontend",
+          "status": "demonstrated",
+          "proficiency": "Intermediate",
+          "statusReason": "Demonstrated in frontend portfolio project."
+        },
+        {
+          "skillName": "Node.js",
+          "normalizedName": "node.js",
+          "category": "Backend",
+          "status": "claimed",
+          "proficiency": "Intermediate",
+          "statusReason": "Claimed competency awaiting assessment verification."
+        }
+      ],
+      "jobReadinessIndex": 68,
+      "readinessTier": "Developing",
+      "readinessBreakdown": {
+        "assessedScore": 22,
+        "demonstratedScore": 18,
+        "verifiedScore": 16,
+        "profileCompletenessScore": 12
+      },
+      "actionableSuggestions": [
+        {
+          "text": "Complete a proctored Full Stack assessment to raise your Job Readiness Index above 75%.",
+          "actionType": "assessment",
+          "targetSkill": "Full Stack Developer"
         }
       ]
     }

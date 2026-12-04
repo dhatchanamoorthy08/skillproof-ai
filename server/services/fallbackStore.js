@@ -1,27 +1,12 @@
 const fs = require('fs');
 const path = require('path');
+const { ensureDemoAccountsInFallback } = require('./demoAccountService');
 
 const dataDir = path.join(__dirname, '../data');
 const dataFilePath = path.join(dataDir, 'fallbackStore.json');
 
-// Initial seed users for fresh store bootstrap only (genuine accounts & owner admin; no demo login accounts)
+// Initial seed users for fresh store bootstrap only (owner admin; demo accounts are ensured via demoAccountService)
 const defaultUsers = [
-  {
-    _id: '660000000000000000006449',
-    email: 'palanidhatchana@gmail.com',
-    password: '$2a$10$dMbxityhmLFEF7JbR24miuPzhd/pE4jUeTIATza3nGWcR5RDhnxay',
-    fullName: 'Dhatchanamoorthy p',
-    role: 'student',
-    status: 'active',
-  },
-  {
-    _id: '660000000000000000008809',
-    email: 'dharani44@gmail.com',
-    password: '$2a$10$nrJU7vDX74dmLpkIS.sEV.I.Fv3i4fl2jgSdZNNFVRvgsNamBqlb6',
-    fullName: 'dharani',
-    role: 'recruiter',
-    status: 'active',
-  },
   {
     _id: '660000000000000000000007',
     email: 'admin@skillproof.ai',
@@ -707,14 +692,10 @@ function loadStore() {
           if (adminSeed) store.users.unshift(adminSeed);
         }
         if (!store.studentProfiles) store.studentProfiles = {};
-        if (!store.studentProfiles['660000000000000000006449']) {
-          store.studentProfiles['660000000000000000006449'] = dhatchanaStudentProfile;
-        }
+        if (!store.recruiterProfiles) store.recruiterProfiles = {};
         if (!store.placementProfiles) store.placementProfiles = {};
         if (!store.passports) store.passports = {};
-        if (!store.passports['660000000000000000006449']) {
-          store.passports['660000000000000000006449'] = dhatchanaPassport;
-        }
+        ensureDemoAccountsInFallback(store);
         // Ensure assessments has all 6 domains and all 30 questions each with 40 mins duration
         const storeTotalQ = (store.assessments || []).reduce((acc, a) => acc + (a.questions?.length || 0), 0);
         const expandedTotalQ = expandedAssessments.reduce((acc, a) => acc + (a.questions?.length || 0), 0);
@@ -736,7 +717,8 @@ function loadStore() {
         return;
       }
     }
-    // Write defaults
+    // Ensure demo accounts on fresh bootstrap and write defaults
+    ensureDemoAccountsInFallback(store);
     fs.writeFileSync(dataFilePath, JSON.stringify(store, null, 2), 'utf8');
   } catch (err) {
     console.warn('[FallbackStore] Using memory fallback:', err.message);
