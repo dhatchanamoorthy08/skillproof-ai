@@ -171,73 +171,59 @@ export const RoadmapPage = () => {
   }).length;
 
   return (
-    <div style={{ maxWidth: '1200px', margin: '0 auto', paddingBottom: '3rem' }}>
-      {/* 1. TOP HEADER & ROLE SELECTOR CARD */}
+    <div style={{ maxWidth: '100%', margin: '0 auto', paddingBottom: '1.25rem' }}>
+      {/* 1. TOP HEADER & HORIZONTAL ROLE SELECTOR */}
       <div
         className="card"
         style={{
-          marginBottom: '1.5rem',
-          display: 'flex',
-          justifyContent: 'space-between',
-          alignItems: 'center',
-          flexWrap: 'wrap',
-          gap: '1.25rem',
+          marginBottom: '0.85rem',
+          padding: '0.9rem 1.15rem',
           borderTop: '4px solid #2455D6',
           backgroundColor: '#FFFFFF',
-          borderColor: '#BFC7D5'
+          borderColor: '#BFC7D5',
         }}
       >
-        <div style={{ maxWidth: '640px' }}>
-          <div
-            style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '0.45rem',
-              color: '#2455D6',
-              fontSize: '0.85rem',
-              fontWeight: 700,
-              textTransform: 'uppercase',
-              letterSpacing: '0.04em',
-              marginBottom: '0.4rem',
-            }}
-          >
-            <Compass size={16} /> Dynamic Role-Based Skill &amp; Technology Roadmap
-          </div>
-          <h1 style={{ fontSize: '1.85rem', fontWeight: 800, margin: '0 0 0.4rem 0', color: '#17233D' }}>
-            Personalized Career Roadmap
-          </h1>
-          <p style={{ color: '#55657E', fontSize: '0.925rem', margin: 0, lineHeight: 1.5 }}>
-            Structured learning trajectory tailored to your current verified skill profile and selected career destination.
-          </p>
-        </div>
+        <h1 style={{ fontSize: '1.5rem', fontWeight: 800, margin: '0 0 0.65rem 0', color: '#17233D' }}>
+          Personalized Career Roadmap
+        </h1>
 
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '0.4rem', minWidth: '280px' }}>
-          <label style={{ fontSize: '0.825rem', fontWeight: 700, color: '#17233D', textTransform: 'uppercase', letterSpacing: '0.03em' }}>
-            Selected Career Role:
-          </label>
-          <div style={{ position: 'relative' }}>
-            <select
-              className="form-control form-select"
-              value={selectedRole}
-              onChange={(e) => setSelectedRole(e.target.value)}
-              style={{
-                width: '100%',
-                fontWeight: 600,
-                color: '#17233D',
-                borderColor: '#BFC7D5',
-                padding: '0.65rem 1rem',
-                borderRadius: '8px',
-                cursor: 'pointer',
-                backgroundColor: '#F5F8FF'
-              }}
-            >
-              {ROLE_OPTIONS.map((opt) => (
-                <option key={opt.value} value={opt.value}>
-                  {opt.label}
-                </option>
-              ))}
-            </select>
-          </div>
+        <div
+          role="tablist"
+          aria-label="Career Roles"
+          style={{
+            display: 'flex',
+            flexWrap: 'wrap',
+            gap: '0.4rem',
+            alignItems: 'center',
+          }}
+        >
+          {ROLE_OPTIONS.map((opt) => {
+            const isSelected = selectedRole === opt.value;
+            return (
+              <button
+                key={opt.value}
+                type="button"
+                role="tab"
+                aria-selected={isSelected}
+                onClick={() => setSelectedRole(opt.value)}
+                style={{
+                  padding: '0.38rem 0.72rem',
+                  borderRadius: '8px',
+                  fontSize: '0.78rem',
+                  fontWeight: isSelected ? 700 : 600,
+                  cursor: 'pointer',
+                  whiteSpace: 'nowrap',
+                  border: isSelected ? '1px solid #2455D6' : '1px solid #BFC7D5',
+                  backgroundColor: isSelected ? '#2455D6' : '#F5F8FF',
+                  color: isSelected ? '#FFFFFF' : '#17233D',
+                  boxShadow: isSelected ? '0 2px 6px rgba(36, 85, 214, 0.22)' : 'none',
+                  transition: 'all 0.15s ease',
+                }}
+              >
+                {opt.label}
+              </button>
+            );
+          })}
         </div>
       </div>
 
@@ -246,37 +232,37 @@ export const RoadmapPage = () => {
           className="card"
           style={{
             textAlign: 'center',
-            padding: '4rem 2rem',
+            padding: '2.5rem 1.5rem',
             color: '#55657E',
             backgroundColor: '#FFFFFF',
             borderColor: '#BFC7D5'
           }}
         >
-          <Compass size={36} color="#2455D6" className="animate-spin" style={{ margin: '0 auto 1rem auto' }} />
-          <div style={{ fontSize: '1.1rem', fontWeight: 700, color: '#17233D' }}>
+          <Compass size={32} color="#2455D6" className="animate-spin" style={{ margin: '0 auto 0.75rem auto' }} />
+          <div style={{ fontSize: '1.05rem', fontWeight: 700, color: '#17233D' }}>
             Generating Role-Based Skill Roadmap for {selectedRole}...
           </div>
-          <div style={{ fontSize: '0.875rem', marginTop: '0.4rem' }}>
+          <div style={{ fontSize: '0.85rem', marginTop: '0.3rem' }}>
             Auditing current verified competencies, missing prerequisites, and stage milestones.
           </div>
         </div>
       ) : (
         <>
-          {/* 2. DYNAMIC SKILL RECOMMENDATIONS & READINESS OVERVIEW (PART 3) */}
+          {/* 2. DYNAMIC SKILL RECOMMENDATIONS & READINESS OVERVIEW (COMPACT SUMMARY ROW) */}
           <div
             className="card"
             style={{
-              marginBottom: '1.5rem',
+              marginBottom: '0.85rem',
               backgroundColor: '#FFFFFF',
               borderColor: '#BFC7D5',
-              padding: '1.5rem'
+              padding: '0.85rem 1rem'
             }}
           >
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '1.5rem', alignItems: 'stretch' }}>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '0.85rem', alignItems: 'stretch' }}>
               {/* Readiness & Progress Card */}
               <div
                 style={{
-                  padding: '1.25rem',
+                  padding: '0.75rem 0.95rem',
                   backgroundColor: '#F5F8FF',
                   borderRadius: '10px',
                   border: '1px solid #BFC7D5',
@@ -286,16 +272,16 @@ export const RoadmapPage = () => {
                 }}
               >
                 <div>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.5rem' }}>
-                    <span style={{ fontSize: '0.8rem', fontWeight: 700, textTransform: 'uppercase', color: '#55657E', letterSpacing: '0.04em' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.35rem' }}>
+                    <span style={{ fontSize: '0.72rem', fontWeight: 700, textTransform: 'uppercase', color: '#55657E', letterSpacing: '0.04em' }}>
                       Role Benchmark Readiness
                     </span>
-                    <span style={{ fontSize: '1.25rem', fontWeight: 800, color: '#2455D6' }}>
+                    <span style={{ fontSize: '1.15rem', fontWeight: 800, color: '#2455D6', lineHeight: 1 }}>
                       {roadmap?.readinessPercentage ?? 0}%
                     </span>
                   </div>
                   {/* Progress Bar */}
-                  <div style={{ height: '8px', width: '100%', backgroundColor: '#E2E8F0', borderRadius: '4px', overflow: 'hidden', marginBottom: '0.75rem' }}>
+                  <div style={{ height: '6px', width: '100%', backgroundColor: '#E2E8F0', borderRadius: '4px', overflow: 'hidden', marginBottom: '0.45rem' }}>
                     <div
                       style={{
                         height: '100%',
@@ -306,7 +292,7 @@ export const RoadmapPage = () => {
                       }}
                     />
                   </div>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.825rem', color: '#55657E' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.78rem', color: '#55657E' }}>
                     <span>Stages Completed:</span>
                     <strong style={{ color: '#17233D' }}>
                       {completedCount} of {stagesCount} Stages
@@ -314,7 +300,7 @@ export const RoadmapPage = () => {
                   </div>
                 </div>
 
-                <div style={{ marginTop: '1rem', paddingTop: '0.75rem', borderTop: '1px solid #E2E8F0', fontSize: '0.825rem', color: '#55657E' }}>
+                <div style={{ marginTop: '0.5rem', paddingTop: '0.45rem', borderTop: '1px solid #E2E8F0', fontSize: '0.78rem', color: '#55657E' }}>
                   Target Duration: <strong style={{ color: '#17233D' }}>{roadmap?.estimatedDuration || '6-9 Months'}</strong>
                 </div>
               </div>
@@ -322,36 +308,36 @@ export const RoadmapPage = () => {
               {/* Next Recommended Skill Highlight Card */}
               <div
                 style={{
-                  padding: '1.25rem',
+                  padding: '0.75rem 0.95rem',
                   backgroundColor: '#FFFFFF',
                   borderRadius: '10px',
-                  border: '2px solid #2455D6',
+                  border: '1.5px solid #2455D6',
                   display: 'flex',
                   flexDirection: 'column',
                   justifyContent: 'space-between',
-                  boxShadow: '0 4px 12px rgba(36, 85, 214, 0.08)'
+                  boxShadow: '0 2px 8px rgba(36, 85, 214, 0.08)'
                 }}
               >
                 <div>
-                  <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.4rem', color: '#2455D6', fontSize: '0.8rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.04em', marginBottom: '0.4rem' }}>
-                    <Sparkles size={14} /> Next Recommended Skill
+                  <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.35rem', color: '#2455D6', fontSize: '0.72rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.04em', marginBottom: '0.2rem' }}>
+                    <Sparkles size={13} /> Next Recommended Skill
                   </div>
-                  <div style={{ fontSize: '1.35rem', fontWeight: 800, color: '#17233D', margin: '0.2rem 0' }}>
+                  <div style={{ fontSize: '1.1rem', fontWeight: 800, color: '#17233D', margin: '0.05rem 0', lineHeight: 1.2 }}>
                     {roadmap?.nextRecommendedSkill?.skill || 'TypeScript'}
                   </div>
-                  <p style={{ fontSize: '0.85rem', color: '#55657E', margin: '0.25rem 0 0 0' }}>
+                  <p style={{ fontSize: '0.78rem', color: '#55657E', margin: '0.2rem 0 0 0', lineHeight: 1.35 }}>
                     Identified prerequisite for {roadmap?.nextRecommendedSkill?.stageTitle || 'next milestone'}. Completing this will elevate your overall job readiness.
                   </p>
                 </div>
 
-                <div style={{ marginTop: '0.75rem', display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
-                  <span style={{ fontSize: '0.75rem', backgroundColor: '#F5F8FF', color: '#2455D6', fontWeight: 700, padding: '0.25rem 0.65rem', borderRadius: '4px', border: '1px solid #BFC7D5' }}>
+                <div style={{ marginTop: '0.5rem', display: 'flex', gap: '0.45rem', flexWrap: 'wrap', alignItems: 'center' }}>
+                  <span style={{ fontSize: '0.7rem', backgroundColor: '#F5F8FF', color: '#2455D6', fontWeight: 700, padding: '0.18rem 0.5rem', borderRadius: '4px', border: '1px solid #BFC7D5' }}>
                     High Priority Gap
                   </span>
                   <Link
                     to="/student/assessment"
                     style={{
-                      fontSize: '0.75rem',
+                      fontSize: '0.74rem',
                       color: '#2455D6',
                       fontWeight: 700,
                       display: 'inline-flex',
@@ -369,7 +355,7 @@ export const RoadmapPage = () => {
               {/* Verified Competencies & Gaps Breakdown */}
               <div
                 style={{
-                  padding: '1.25rem',
+                  padding: '0.75rem 0.95rem',
                   backgroundColor: '#F5F8FF',
                   borderRadius: '10px',
                   border: '1px solid #BFC7D5',
@@ -379,50 +365,50 @@ export const RoadmapPage = () => {
                 }}
               >
                 <div>
-                  <div style={{ fontSize: '0.8rem', fontWeight: 700, textTransform: 'uppercase', color: '#55657E', letterSpacing: '0.04em', marginBottom: '0.5rem' }}>
+                  <div style={{ fontSize: '0.72rem', fontWeight: 700, textTransform: 'uppercase', color: '#55657E', letterSpacing: '0.04em', marginBottom: '0.3rem' }}>
                     Verified Competencies ({roadmap?.masteredSkills?.length || 0})
                   </div>
-                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.35rem', maxHeight: '72px', overflowY: 'auto' }}>
+                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.28rem', maxHeight: '52px', overflowY: 'auto' }}>
                     {roadmap?.masteredSkills?.length > 0 ? (
                       roadmap.masteredSkills.map((m, idx) => (
                         <span
                           key={idx}
                           style={{
-                            fontSize: '0.75rem',
+                            fontSize: '0.7rem',
                             fontWeight: 600,
-                            padding: '0.2rem 0.5rem',
+                            padding: '0.12rem 0.42rem',
                             borderRadius: '4px',
                             backgroundColor: '#DCFCE7',
                             color: '#166534',
                             border: '1px solid #86EFAC',
                             display: 'inline-flex',
                             alignItems: 'center',
-                            gap: '0.25rem'
+                            gap: '0.2rem'
                           }}
                         >
-                          <Check size={11} /> {m.skill}
+                          <Check size={10} /> {m.skill}
                         </span>
                       ))
                     ) : (
-                      <span style={{ fontSize: '0.8rem', color: '#55657E', fontStyle: 'italic' }}>
+                      <span style={{ fontSize: '0.76rem', color: '#55657E', fontStyle: 'italic' }}>
                         No skills claimed yet. Verify skills through assessments.
                       </span>
                     )}
                   </div>
                 </div>
 
-                <div style={{ marginTop: '0.75rem', paddingTop: '0.75rem', borderTop: '1px solid #E2E8F0' }}>
-                  <div style={{ fontSize: '0.8rem', fontWeight: 700, textTransform: 'uppercase', color: '#55657E', letterSpacing: '0.04em', marginBottom: '0.35rem' }}>
+                <div style={{ marginTop: '0.45rem', paddingTop: '0.45rem', borderTop: '1px solid #E2E8F0' }}>
+                  <div style={{ fontSize: '0.72rem', fontWeight: 700, textTransform: 'uppercase', color: '#55657E', letterSpacing: '0.04em', marginBottom: '0.28rem' }}>
                     Remaining Target Skills ({roadmap?.missingSkills?.length || 0})
                   </div>
-                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.35rem', maxHeight: '50px', overflowY: 'auto' }}>
+                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.28rem', maxHeight: '42px', overflowY: 'auto' }}>
                     {(roadmap?.missingSkills || []).slice(0, 6).map((ms, idx) => (
                       <span
                         key={idx}
                         style={{
-                          fontSize: '0.725rem',
+                          fontSize: '0.7rem',
                           fontWeight: 500,
-                          padding: '0.15rem 0.45rem',
+                          padding: '0.1rem 0.4rem',
                           borderRadius: '4px',
                           backgroundColor: '#FFFFFF',
                           color: '#55657E',
@@ -433,7 +419,7 @@ export const RoadmapPage = () => {
                       </span>
                     ))}
                     {(roadmap?.missingSkills?.length || 0) > 6 && (
-                      <span style={{ fontSize: '0.725rem', color: '#2455D6', fontWeight: 600, padding: '0.15rem 0.35rem' }}>
+                      <span style={{ fontSize: '0.7rem', color: '#2455D6', fontWeight: 600, padding: '0.1rem 0.3rem' }}>
                         +{roadmap.missingSkills.length - 6} more
                       </span>
                     )}
@@ -450,8 +436,8 @@ export const RoadmapPage = () => {
               justifyContent: 'space-between',
               alignItems: 'center',
               flexWrap: 'wrap',
-              gap: '1rem',
-              marginBottom: '1.25rem'
+              gap: '0.75rem',
+              marginBottom: '0.9rem'
             }}
           >
             <div style={{ display: 'inline-flex', gap: '0.5rem', backgroundColor: '#FFFFFF', padding: '0.3rem', borderRadius: '8px', border: '1px solid #BFC7D5' }}>
