@@ -79,26 +79,27 @@ export const JobsPage = () => {
       <div
         className="card"
         style={{
-          marginBottom: '2rem',
+          marginBottom: '1rem',
+          padding: '1rem 1.25rem',
           display: 'flex',
           justifyContent: 'space-between',
           alignItems: 'center',
           flexWrap: 'wrap',
-          gap: '1rem',
+          gap: '0.85rem',
         }}
       >
         <div>
-          <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.4rem', color: '#2563eb', fontSize: '0.85rem', fontWeight: 600, marginBottom: '0.35rem' }}>
-            <Sparkles size={16} /> Explainable Hybrid Matching Engine
+          <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.35rem', color: '#2563eb', fontSize: '0.8rem', fontWeight: 600, marginBottom: '0.2rem' }}>
+            <Sparkles size={15} /> Explainable Hybrid Matching Engine
           </div>
-          <h2 style={{ fontSize: '1.85rem', fontWeight: 800, margin: 0 }}>Jobs & Internship Opportunities</h2>
-          <p style={{ color: 'var(--text-muted)', fontSize: '0.925rem' }}>
+          <h2 style={{ fontSize: '1.5rem', fontWeight: 800, margin: 0 }}>Jobs &amp; Internship Opportunities</h2>
+          <p style={{ color: 'var(--text-muted)', fontSize: '0.88rem', margin: '0.15rem 0 0' }}>
             Opportunities sorted by your verifiable evidence and assessed skill coverage.
           </p>
         </div>
 
         {/* View Toggle */}
-        <div style={{ display: 'flex', gap: '0.5rem', backgroundColor: 'var(--bg-card-subtle)', padding: '0.35rem', borderRadius: 'var(--radius-md)' }}>
+        <div style={{ display: 'flex', gap: '0.4rem', backgroundColor: 'var(--bg-card-subtle)', padding: '0.3rem', borderRadius: 'var(--radius-md)' }}>
           <button
             onClick={() => setActiveView('discover')}
             className={`btn btn-sm ${activeView === 'discover' ? 'btn-primary' : 'btn-secondary'}`}
@@ -119,7 +120,7 @@ export const JobsPage = () => {
       {activeView === 'discover' ? (
         <>
           {/* Search & Filters */}
-          <div style={{ display: 'flex', gap: '1rem', marginBottom: '1.75rem', flexWrap: 'wrap' }}>
+          <div style={{ display: 'flex', gap: '0.75rem', marginBottom: '1rem', flexWrap: 'wrap', alignItems: 'center' }}>
             <div style={{ flex: 1, minWidth: '260px', position: 'relative' }}>
               <input
                 type="text"
@@ -127,11 +128,11 @@ export const JobsPage = () => {
                 placeholder="Search by job title, company, or required skill (e.g. React)..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                style={{ paddingLeft: '2.5rem' }}
+                style={{ paddingLeft: '2.4rem' }}
               />
               <Search
-                size={18}
-                style={{ position: 'absolute', left: '0.85rem', top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)' }}
+                size={17}
+                style={{ position: 'absolute', left: '0.8rem', top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)' }}
               />
             </div>
 
@@ -150,36 +151,36 @@ export const JobsPage = () => {
 
           {/* Job List */}
           {loading ? (
-            <div style={{ textAlign: 'center', padding: '4rem', color: 'var(--text-muted)' }}>
+            <div style={{ textAlign: 'center', padding: '2.5rem', color: 'var(--text-muted)' }}>
               Loading matching opportunities...
             </div>
           ) : filteredJobs.length === 0 ? (
-            <div className="card" style={{ textAlign: 'center', padding: '3rem', color: 'var(--text-muted)' }}>
+            <div className="card" style={{ textAlign: 'center', padding: '2rem', color: 'var(--text-muted)' }}>
               No jobs matching your filter parameters.
             </div>
           ) : (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
               {filteredJobs.map((job) => (
                 <div
                   key={job._id}
                   className="card"
                   style={{
-                    padding: '1.75rem',
+                    padding: '1rem 1.25rem',
                     display: 'flex',
                     flexDirection: 'column',
-                    gap: '1rem',
+                    gap: '0.65rem',
                     transition: 'all 0.2s ease',
                   }}
                 >
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '1rem' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '0.75rem' }}>
                     <div>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem' }}>
-                        <h3 style={{ fontSize: '1.25rem', fontWeight: 700 }}>{job.title}</h3>
-                        <span className="badge badge-claimed" style={{ fontSize: '0.75rem' }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '0.55rem', flexWrap: 'wrap' }}>
+                        <h3 style={{ fontSize: '1.1rem', fontWeight: 700, margin: 0 }}>{job.title}</h3>
+                        <span className="badge badge-claimed" style={{ fontSize: '0.72rem' }}>
                           {job.jobType}
                         </span>
                       </div>
-                      <p style={{ fontSize: '0.9rem', color: 'var(--text-muted)', marginTop: '0.2rem' }}>
+                      <p style={{ fontSize: '0.85rem', color: 'var(--text-muted)', marginTop: '0.15rem', marginBottom: 0 }}>
                         <strong style={{ color: 'var(--text-main)' }}>{job.companyName}</strong> &bull; {job.location} ({job.workMode}) &bull; Min CGPA: {job.minCgpa}
                       </p>
                     </div>
@@ -189,23 +190,23 @@ export const JobsPage = () => {
                       <div
                         style={{
                           textAlign: 'right',
-                          padding: '0.5rem 1rem',
+                          padding: '0.35rem 0.75rem',
                           borderRadius: 'var(--radius-md)',
                           backgroundColor: job.matchScore >= 75 ? '#EBF1FF' : '#F5F8FF',
-                          border: `1px solid ${job.matchScore >= 75 ? '#BFC7D5' : '#BFC7D5'}`,
+                          border: '1px solid #BFC7D5',
                         }}
                       >
-                        <div style={{ fontSize: '1.35rem', fontWeight: 800, color: job.matchScore >= 75 ? '#2455D6' : '#2455D6' }}>
+                        <div style={{ fontSize: '1.15rem', fontWeight: 800, color: '#2455D6', lineHeight: 1.15 }}>
                           {job.matchScore}% Match
                         </div>
-                        <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)', fontWeight: 600 }}>
+                        <span style={{ fontSize: '0.7rem', color: 'var(--text-muted)', fontWeight: 600 }}>
                           Explainable Evidence Fit
                         </span>
                       </div>
                     )}
                   </div>
 
-                  <p style={{ fontSize: '0.9rem', color: 'var(--text-muted)', lineHeight: 1.5 }}>
+                  <p style={{ fontSize: '0.86rem', color: 'var(--text-muted)', lineHeight: 1.45, margin: 0 }}>
                     {job.description}
                   </p>
 
@@ -213,10 +214,10 @@ export const JobsPage = () => {
                   {job.matchBreakdown && (
                     <div
                       style={{
-                        padding: '0.85rem 1rem',
+                        padding: '0.6rem 0.85rem',
                         borderRadius: 'var(--radius-md)',
                         backgroundColor: 'var(--bg-card-subtle)',
-                        fontSize: '0.85rem',
+                        fontSize: '0.82rem',
                       }}
                     >
                       <strong style={{ color: 'var(--text-main)' }}>SkillProof Match Assessment: </strong>
@@ -225,7 +226,7 @@ export const JobsPage = () => {
                   )}
 
                   {/* Skills tags */}
-                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '1rem', marginTop: '0.25rem' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '0.75rem', marginTop: '0.1rem' }}>
                     <div style={{ display: 'flex', gap: '0.4rem', flexWrap: 'wrap', alignItems: 'center' }}>
                       <span style={{ fontSize: '0.8rem', fontWeight: 600, color: 'var(--text-muted)', marginRight: '0.25rem' }}>
                         Required:

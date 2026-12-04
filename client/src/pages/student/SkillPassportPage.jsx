@@ -115,35 +115,36 @@ export const SkillPassportPage = () => {
       <div
         className="card"
         style={{
-          marginBottom: '2rem',
+          marginBottom: '0.95rem',
+          padding: '1rem 1.25rem',
           display: 'flex',
           justifyContent: 'space-between',
           alignItems: 'center',
           flexWrap: 'wrap',
-          gap: '1.25rem',
+          gap: '0.85rem',
         }}
       >
         <div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem', marginBottom: '0.35rem' }}>
-            <h2 style={{ fontSize: '1.85rem', fontWeight: 800, margin: 0 }}>Digital Skill Passport</h2>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', marginBottom: '0.2rem', flexWrap: 'wrap' }}>
+            <h2 style={{ fontSize: '1.5rem', fontWeight: 800, margin: 0 }}>Digital Skill Passport</h2>
             <ReadinessTierBadge tier={passport?.readinessTier} />
           </div>
-          <p style={{ color: 'var(--text-muted)', fontSize: '0.925rem' }}>
+          <p style={{ color: 'var(--text-muted)', fontSize: '0.88rem', margin: 0 }}>
             Verified technical competencies backed by proctored assessments, code repositories, and placement audits.
           </p>
         </div>
 
-        <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap' }}>
-          <button onClick={() => setShowSkillModal(true)} className="btn btn-secondary">
-            <Plus size={16} />
+        <div style={{ display: 'flex', gap: '0.65rem', flexWrap: 'wrap', alignItems: 'center' }}>
+          <button onClick={() => setShowSkillModal(true)} className="btn btn-secondary btn-sm">
+            <Plus size={15} />
             <span>Claim Skill</span>
           </button>
           <Link
             to="/student/evidence"
-            className="btn btn-primary"
-            style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem', textDecoration: 'none' }}
+            className="btn btn-primary btn-sm"
+            style={{ display: 'inline-flex', alignItems: 'center', gap: '0.45rem', textDecoration: 'none' }}
           >
-            <FileCheck2 size={16} />
+            <FileCheck2 size={15} />
             <span>Submit Evidence Certificates</span>
           </Link>
         </div>
@@ -153,10 +154,10 @@ export const SkillPassportPage = () => {
       <div
         style={{
           display: 'flex',
-          gap: '0.5rem',
-          marginBottom: '1.5rem',
+          gap: '0.45rem',
+          marginBottom: '0.95rem',
           borderBottom: '1px solid var(--border-light)',
-          paddingBottom: '0.5rem',
+          paddingBottom: '0.4rem',
           overflowX: 'auto',
         }}
       >
@@ -165,13 +166,13 @@ export const SkillPassportPage = () => {
             key={tab}
             onClick={() => setActiveTab(tab)}
             style={{
-              padding: '0.5rem 1rem',
+              padding: '0.4rem 0.85rem',
               borderRadius: 'var(--radius-md)',
               border: 'none',
               background: activeTab === tab ? 'var(--primary)' : 'transparent',
               color: activeTab === tab ? '#ffffff' : 'var(--text-muted)',
               fontWeight: 600,
-              fontSize: '0.875rem',
+              fontSize: '0.84rem',
               cursor: 'pointer',
               textTransform: 'capitalize',
             }}
@@ -182,7 +183,7 @@ export const SkillPassportPage = () => {
       </div>
 
       {/* Skills Table / Cards */}
-      <div className="card" style={{ marginBottom: '2.5rem' }}>
+      <div className="card" style={{ marginBottom: '1rem', padding: '0.9rem 1.1rem' }}>
         <div className="table-container">
           <table className="table">
             <thead>
@@ -198,7 +199,7 @@ export const SkillPassportPage = () => {
             <tbody>
               {filteredSkills.length === 0 ? (
                 <tr>
-                  <td colSpan="6" style={{ textAlign: 'center', padding: '2.5rem', color: 'var(--text-muted)' }}>
+                  <td colSpan="6" style={{ textAlign: 'center', padding: '1.5rem', color: 'var(--text-muted)' }}>
                     No skills found under this filter. Claim a skill or submit evidence to get started.
                   </td>
                 </tr>
@@ -234,17 +235,17 @@ export const SkillPassportPage = () => {
       </div>
 
       {/* Submitted Evidence Archive */}
-      <div className="card">
-        <div className="card-header">
+      <div className="card" style={{ padding: '1rem 1.25rem' }}>
+        <div className="card-header" style={{ marginBottom: '0.7rem' }}>
           <div>
             <h3 className="card-title">Supporting Evidence Archive</h3>
             <p className="card-subtitle">Audited projects, credentials, and internship experience items</p>
           </div>
         </div>
 
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: '1.25rem' }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: '0.85rem' }}>
           {evidenceList.length === 0 ? (
-            <div style={{ textAlign: 'center', padding: '2rem', color: 'var(--text-muted)', gridColumn: '1 / -1' }}>
+            <div style={{ textAlign: 'center', padding: '1.25rem', color: 'var(--text-muted)', gridColumn: '1 / -1' }}>
               No supporting evidence records submitted yet. Click "Submit Evidence" above to link a GitHub project or certificate.
             </div>
           ) : (
@@ -252,12 +253,12 @@ export const SkillPassportPage = () => {
               <div
                 key={ev._id}
                 style={{
-                  padding: '1.25rem',
+                  padding: '0.9rem 1rem',
                   border: '1px solid var(--border-light)',
                   borderRadius: 'var(--radius-md)',
                   display: 'flex',
                   flexDirection: 'column',
-                  gap: '0.65rem',
+                  gap: '0.45rem',
                   backgroundColor: '#ffffff',
                 }}
               >

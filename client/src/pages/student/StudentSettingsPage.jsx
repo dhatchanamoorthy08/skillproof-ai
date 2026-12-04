@@ -185,15 +185,15 @@ export const StudentSettingsPage = () => {
   };
 
   return (
-    <div style={{ maxWidth: '960px', margin: '0 auto', paddingBottom: '3rem' }}>
+    <div style={{ maxWidth: '1220px', margin: '0 auto', paddingBottom: '1rem' }}>
       {/* Page Header */}
-      <div className="card" style={{ marginBottom: '2rem', background: 'linear-gradient(135deg, #ffffff 0%, #f8fafc 100%)' }}>
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '1rem' }}>
+      <div className="card" style={{ marginBottom: '1rem', padding: '1rem 1.25rem', background: 'linear-gradient(135deg, #ffffff 0%, #f8fafc 100%)' }}>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '0.75rem' }}>
           <div>
-            <h2 style={{ fontSize: '1.85rem', fontWeight: 800, margin: 0, color: 'var(--text-main)' }}>
-              Candidate Profile & Student Settings
+            <h2 style={{ fontSize: '1.5rem', fontWeight: 800, margin: 0, color: 'var(--text-main)' }}>
+              Candidate Profile &amp; Student Settings
             </h2>
-            <p style={{ color: 'var(--text-muted)', fontSize: '0.925rem', marginTop: '0.35rem' }}>
+            <p style={{ color: 'var(--text-muted)', fontSize: '0.88rem', margin: '0.15rem 0 0' }}>
               Keep your academic credentials, personal details, verified photo, and placement target roles complete and accurate.
             </p>
           </div>
@@ -201,16 +201,16 @@ export const StudentSettingsPage = () => {
             style={{
               display: 'inline-flex',
               alignItems: 'center',
-              gap: '0.5rem',
-              padding: '0.45rem 0.9rem',
+              gap: '0.45rem',
+              padding: '0.35rem 0.8rem',
               borderRadius: 'var(--radius-full)',
               backgroundColor: '#eff6ff',
               color: '#1d4ed8',
-              fontSize: '0.825rem',
+              fontSize: '0.8rem',
               fontWeight: 600,
             }}
           >
-            <Award size={16} /> Verified Academic Record
+            <Award size={15} /> Verified Academic Record
           </div>
         </div>
       </div>
@@ -219,23 +219,23 @@ export const StudentSettingsPage = () => {
       {savedSuccess && (
         <div
           style={{
-            padding: '1.1rem 1.25rem',
+            padding: '0.8rem 1rem',
             borderRadius: 'var(--radius-md)',
             backgroundColor: '#ecfdf5',
             border: '1px solid #a7f3d0',
             color: '#065f46',
             fontWeight: 600,
-            marginBottom: '1.75rem',
+            marginBottom: '1rem',
             display: 'flex',
             alignItems: 'center',
-            gap: '0.75rem',
+            gap: '0.65rem',
             boxShadow: 'var(--shadow-sm)',
           }}
         >
-          <CheckCircle2 size={22} color="#2455D6" />
+          <CheckCircle2 size={20} color="#2455D6" />
           <div>
-            <div style={{ fontWeight: 700 }}>Profile Settings Successfully Saved!</div>
-            <div style={{ fontSize: '0.85rem', fontWeight: 400, color: '#5A6882' }}>
+            <div style={{ fontWeight: 700, fontSize: '0.9rem' }}>Profile Settings Successfully Saved!</div>
+            <div style={{ fontSize: '0.8rem', fontWeight: 400, color: '#5A6882' }}>
               Your Skill Passport, academic credentials, and photo are live across the recruitment matching index.
             </div>
           </div>
@@ -244,21 +244,21 @@ export const StudentSettingsPage = () => {
 
       <form onSubmit={handleSave}>
         {/* Section 1: User Photo Upload & Core Identity */}
-        <div className="card" style={{ marginBottom: '2rem' }}>
+        <div className="card" style={{ marginBottom: '1rem' }}>
           <h3
             style={{
-              fontSize: '1.2rem',
+              fontSize: '1.05rem',
               fontWeight: 700,
-              marginBottom: '1.5rem',
+              marginBottom: '0.9rem',
               display: 'flex',
               alignItems: 'center',
-              gap: '0.6rem',
+              gap: '0.5rem',
               color: 'var(--text-main)',
               borderBottom: '1px solid var(--border-light)',
-              paddingBottom: '0.75rem',
+              paddingBottom: '0.5rem',
             }}
           >
-            <User size={20} color="var(--primary)" /> Profile Photo & Personal Identity
+            <User size={18} color="var(--primary)" /> Profile Photo &amp; Personal Identity
           </h3>
 
           {/* Photo Upload Area */}
@@ -266,20 +266,20 @@ export const StudentSettingsPage = () => {
             style={{
               display: 'flex',
               alignItems: 'center',
-              gap: '2rem',
+              gap: '1.25rem',
               flexWrap: 'wrap',
-              padding: '1.25rem',
+              padding: '0.85rem 1rem',
               backgroundColor: '#f8fafc',
               borderRadius: 'var(--radius-lg)',
               border: '1px dashed #cbd5e1',
-              marginBottom: '1.75rem',
+              marginBottom: '1rem',
             }}
           >
             <div style={{ position: 'relative' }}>
               <div
                 style={{
-                  width: '110px',
-                  height: '110px',
+                  width: '80px',
+                  height: '80px',
                   borderRadius: '50%',
                   overflow: 'hidden',
                   background: 'linear-gradient(135deg, #2563eb, #6366f1)',
@@ -288,9 +288,9 @@ export const StudentSettingsPage = () => {
                   alignItems: 'center',
                   justifyContent: 'center',
                   fontWeight: 800,
-                  fontSize: '2.5rem',
-                  border: '4px solid #ffffff',
-                  boxShadow: '0 4px 14px rgba(0, 0, 0, 0.12)',
+                  fontSize: '1.9rem',
+                  border: '3px solid #ffffff',
+                  boxShadow: '0 4px 12px rgba(0, 0, 0, 0.1)',
                 }}
               >
                 {avatar ? (
@@ -300,36 +300,36 @@ export const StudentSettingsPage = () => {
                     style={{ width: '100%', height: '100%', objectFit: 'cover' }}
                   />
                 ) : (
-                  fullName?.charAt(0) || <Camera size={40} />
+                  fullName?.charAt(0) || <Camera size={32} />
                 )}
               </div>
               <div
                 style={{
                   position: 'absolute',
-                  bottom: '4px',
-                  right: '4px',
+                  bottom: '2px',
+                  right: '2px',
                   backgroundColor: 'var(--primary)',
                   color: '#ffffff',
                   borderRadius: '50%',
-                  width: '28px',
-                  height: '28px',
+                  width: '24px',
+                  height: '24px',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
                   boxShadow: '0 2px 6px rgba(0,0,0,0.2)',
                 }}
               >
-                <Camera size={15} />
+                <Camera size={13} />
               </div>
             </div>
 
             <div style={{ flex: 1, minWidth: '240px' }}>
-              <h4 style={{ margin: '0 0 0.35rem', fontSize: '1.05rem', fontWeight: 700 }}>Candidate Profile Photo</h4>
-              <p style={{ margin: '0 0 1rem', fontSize: '0.85rem', color: 'var(--text-muted)' }}>
+              <h4 style={{ margin: '0 0 0.2rem', fontSize: '0.95rem', fontWeight: 700 }}>Candidate Profile Photo</h4>
+              <p style={{ margin: '0 0 0.6rem', fontSize: '0.82rem', color: 'var(--text-muted)' }}>
                 Upload a clear front-facing portrait. Recruiter dashboards and institutional transcripts will feature this photo.
               </p>
 
-              <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap' }}>
+              <div style={{ display: 'flex', gap: '0.6rem', flexWrap: 'wrap' }}>
                 <input
                   type="file"
                   ref={fileInputRef}
@@ -339,26 +339,26 @@ export const StudentSettingsPage = () => {
                 />
                 <button
                   type="button"
-                  className="btn btn-primary"
+                  className="btn btn-primary btn-sm"
                   onClick={() => fileInputRef.current?.click()}
-                  style={{ gap: '0.5rem', fontSize: '0.875rem' }}
+                  style={{ gap: '0.45rem', fontSize: '0.84rem' }}
                 >
-                  <Upload size={16} /> Upload New Photo
+                  <Upload size={14} /> Upload New Photo
                 </button>
                 {avatar && (
                   <button
                     type="button"
-                    className="btn btn-outline"
+                    className="btn btn-outline btn-sm"
                     onClick={handleRemovePhoto}
-                    style={{ gap: '0.5rem', fontSize: '0.875rem', color: '#ef4444', borderColor: '#fca5a5' }}
+                    style={{ gap: '0.45rem', fontSize: '0.84rem', color: '#ef4444', borderColor: '#fca5a5' }}
                   >
-                    <Trash2 size={16} /> Remove
+                    <Trash2 size={14} /> Remove
                   </button>
                 )}
               </div>
 
               {avatarError && (
-                <div style={{ marginTop: '0.5rem', color: '#dc2626', fontSize: '0.825rem', fontWeight: 600 }}>
+                <div style={{ marginTop: '0.4rem', color: '#dc2626', fontSize: '0.8rem', fontWeight: 600 }}>
                   {avatarError}
                 </div>
               )}
@@ -366,7 +366,7 @@ export const StudentSettingsPage = () => {
           </div>
 
           {/* Form Fields: Name, Email, College Roll Number, DOB */}
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '1.25rem' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '0.85rem' }}>
             <div className="form-group">
               <label className="form-label">
                 <User size={15} style={{ verticalAlign: 'middle', marginRight: '4px' }} /> Full Name
@@ -423,24 +423,24 @@ export const StudentSettingsPage = () => {
         </div>
 
         {/* Section 2: Academic & Institutional Credentials */}
-        <div className="card" style={{ marginBottom: '2rem' }}>
+        <div className="card" style={{ marginBottom: '1rem' }}>
           <h3
             style={{
-              fontSize: '1.2rem',
+              fontSize: '1.05rem',
               fontWeight: 700,
-              marginBottom: '1.5rem',
+              marginBottom: '0.9rem',
               display: 'flex',
               alignItems: 'center',
-              gap: '0.6rem',
+              gap: '0.5rem',
               color: 'var(--text-main)',
               borderBottom: '1px solid var(--border-light)',
-              paddingBottom: '0.75rem',
+              paddingBottom: '0.5rem',
             }}
           >
-            <GraduationCap size={20} color="var(--primary)" /> Academic & Institutional Credentials
+            <GraduationCap size={18} color="var(--primary)" /> Academic &amp; Institutional Credentials
           </h3>
 
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '1.25rem' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '0.85rem' }}>
             <div className="form-group" style={{ gridColumn: 'span 2' }}>
               <label className="form-label">
                 <Building2 size={15} style={{ verticalAlign: 'middle', marginRight: '4px' }} /> College / University Name
@@ -522,24 +522,24 @@ export const StudentSettingsPage = () => {
         </div>
 
         {/* Section 3: Personal & Contact Information */}
-        <div className="card" style={{ marginBottom: '2rem' }}>
+        <div className="card" style={{ marginBottom: '1rem' }}>
           <h3
             style={{
-              fontSize: '1.2rem',
+              fontSize: '1.05rem',
               fontWeight: 700,
-              marginBottom: '1.5rem',
+              marginBottom: '0.9rem',
               display: 'flex',
               alignItems: 'center',
-              gap: '0.6rem',
+              gap: '0.5rem',
               color: 'var(--text-main)',
               borderBottom: '1px solid var(--border-light)',
-              paddingBottom: '0.75rem',
+              paddingBottom: '0.5rem',
             }}
           >
-            <MapPin size={20} color="var(--primary)" /> Personal & Contact Information
+            <MapPin size={18} color="var(--primary)" /> Personal &amp; Contact Information
           </h3>
 
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '1.25rem' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '0.85rem' }}>
             <div className="form-group">
               <label className="form-label">
                 <Phone size={15} style={{ verticalAlign: 'middle', marginRight: '4px' }} /> Contact Phone Number
@@ -579,13 +579,13 @@ export const StudentSettingsPage = () => {
               />
             </div>
 
-            <div className="form-group" style={{ gridColumn: 'span 2' }}>
+            <div className="form-group" style={{ gridColumn: '1 / -1' }}>
               <label className="form-label">
                 <Building2 size={15} style={{ verticalAlign: 'middle', marginRight: '4px' }} /> Full Address
               </label>
               <textarea
                 className="form-control"
-                rows={3}
+                rows={2}
                 value={address}
                 onChange={(e) => setAddress(e.target.value)}
                 placeholder="Street address, Apartment/Flat number, Area, Landmark, State"
@@ -595,46 +595,48 @@ export const StudentSettingsPage = () => {
         </div>
 
         {/* Section 4: Target Role & Career Portfolio */}
-        <div className="card" style={{ marginBottom: '2rem' }}>
+        <div className="card" style={{ marginBottom: '1rem' }}>
           <h3
             style={{
-              fontSize: '1.2rem',
+              fontSize: '1.05rem',
               fontWeight: 700,
-              marginBottom: '1.5rem',
+              marginBottom: '0.9rem',
               display: 'flex',
               alignItems: 'center',
-              gap: '0.6rem',
+              gap: '0.5rem',
               color: 'var(--text-main)',
               borderBottom: '1px solid var(--border-light)',
-              paddingBottom: '0.75rem',
+              paddingBottom: '0.5rem',
             }}
           >
-            <Globe size={20} color="var(--primary)" /> Career Target & External Evidence Repositories
+            <Globe size={18} color="var(--primary)" /> Career Target &amp; External Evidence Repositories
           </h3>
 
-          <div className="form-group">
-            <label className="form-label">Primary Target Role</label>
-            <input
-              type="text"
-              className="form-control"
-              value={targetRole}
-              onChange={(e) => setTargetRole(e.target.value)}
-              placeholder="e.g. Full Stack Developer, Embedded Systems Engineer, CAD Designer"
-            />
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '0.85rem' }}>
+            <div className="form-group">
+              <label className="form-label">Primary Target Role</label>
+              <input
+                type="text"
+                className="form-control"
+                value={targetRole}
+                onChange={(e) => setTargetRole(e.target.value)}
+                placeholder="e.g. Full Stack Developer, Embedded Systems Engineer, CAD Designer"
+              />
+            </div>
+
+            <div className="form-group" style={{ gridColumn: '1 / -1' }}>
+              <label className="form-label">Professional Summary &amp; Bio</label>
+              <textarea
+                className="form-control"
+                rows={3}
+                value={bio}
+                onChange={(e) => setBio(e.target.value)}
+                placeholder="Highlight your domain strengths, solved problems, and technical projects..."
+              />
+            </div>
           </div>
 
-          <div className="form-group">
-            <label className="form-label">Professional Summary & Bio</label>
-            <textarea
-              className="form-control"
-              rows={4}
-              value={bio}
-              onChange={(e) => setBio(e.target.value)}
-              placeholder="Highlight your domain strengths, solved problems, and technical projects..."
-            />
-          </div>
-
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '1.25rem', marginTop: '1.5rem' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '0.85rem', marginTop: '0.4rem' }}>
             <div className="form-group">
               <label className="form-label">GitHub Profile URL</label>
               <input
@@ -674,17 +676,17 @@ export const StudentSettingsPage = () => {
         <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '1rem' }}>
           <button
             type="submit"
-            className="btn btn-primary btn-lg"
+            className="btn btn-primary"
             disabled={saving}
             style={{
-              padding: '0.9rem 2.25rem',
-              fontSize: '1.05rem',
+              padding: '0.7rem 1.75rem',
+              fontSize: '0.95rem',
               fontWeight: 700,
-              gap: '0.6rem',
+              gap: '0.5rem',
               boxShadow: '0 4px 14px rgba(37, 99, 235, 0.25)',
             }}
           >
-            <Save size={20} />
+            <Save size={18} />
             <span>{saving ? 'Saving Profile...' : 'Save Profile Settings'}</span>
           </button>
         </div>

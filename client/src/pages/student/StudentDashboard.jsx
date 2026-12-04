@@ -79,8 +79,8 @@ export const StudentDashboard = () => {
       style={{
         display: 'flex',
         flexDirection: 'column',
-        gap: '0.85rem',
-        maxWidth: '1440px',
+        gap: '0.75rem',
+        maxWidth: '100%',
         margin: '0 auto',
         width: '100%',
         boxSizing: 'border-box',
@@ -97,11 +97,11 @@ export const StudentDashboard = () => {
           borderRadius: '14px',
           border: '1px solid rgba(191, 199, 213, 0.16)',
           boxShadow: '0 8px 24px rgba(23, 35, 61, 0.08)',
-          padding: '1.25rem 1.5rem',
+          padding: '1rem 1.25rem',
           display: 'grid',
-          gridTemplateColumns: 'minmax(280px, 1fr) minmax(380px, 1.35fr)',
+          gridTemplateColumns: 'minmax(260px, 1fr) minmax(380px, 1.35fr)',
           alignItems: 'center',
-          gap: '1.5rem',
+          gap: '1.15rem',
         }}
       >
         {/* Left: Greeting & Candidate Identity */}
@@ -184,7 +184,7 @@ export const StudentDashboard = () => {
           style={{
             display: 'grid',
             gridTemplateColumns: 'repeat(2, 1fr)',
-            gap: '0.65rem',
+            gap: '0.55rem',
           }}
         >
           {/* 1. Job Readiness Index */}
@@ -193,11 +193,11 @@ export const StudentDashboard = () => {
               backgroundColor: 'rgba(255, 255, 255, 0.04)',
               border: '1px solid rgba(191, 199, 213, 0.12)',
               borderRadius: '10px',
-              padding: '0.65rem 0.85rem',
+              padding: '0.55rem 0.75rem',
               display: 'flex',
               flexDirection: 'column',
               justifyContent: 'space-between',
-              minHeight: '74px',
+              minHeight: '64px',
               boxSizing: 'border-box',
             }}
           >
@@ -259,11 +259,11 @@ export const StudentDashboard = () => {
               backgroundColor: 'rgba(255, 255, 255, 0.04)',
               border: '1px solid rgba(191, 199, 213, 0.12)',
               borderRadius: '10px',
-              padding: '0.65rem 0.85rem',
+              padding: '0.55rem 0.75rem',
               display: 'flex',
               flexDirection: 'column',
               justifyContent: 'space-between',
-              minHeight: '74px',
+              minHeight: '64px',
               boxSizing: 'border-box',
             }}
           >
@@ -325,11 +325,11 @@ export const StudentDashboard = () => {
               backgroundColor: 'rgba(255, 255, 255, 0.04)',
               border: '1px solid rgba(191, 199, 213, 0.12)',
               borderRadius: '10px',
-              padding: '0.65rem 0.85rem',
+              padding: '0.55rem 0.75rem',
               display: 'flex',
               flexDirection: 'column',
               justifyContent: 'space-between',
-              minHeight: '74px',
+              minHeight: '64px',
               boxSizing: 'border-box',
             }}
           >
@@ -385,11 +385,11 @@ export const StudentDashboard = () => {
               backgroundColor: 'rgba(255, 255, 255, 0.04)',
               border: '1px solid rgba(191, 199, 213, 0.12)',
               borderRadius: '10px',
-              padding: '0.65rem 0.85rem',
+              padding: '0.55rem 0.75rem',
               display: 'flex',
               flexDirection: 'column',
               justifyContent: 'space-between',
-              minHeight: '74px',
+              minHeight: '64px',
               boxSizing: 'border-box',
             }}
           >
@@ -451,10 +451,10 @@ export const StudentDashboard = () => {
           borderRadius: '14px',
           border: '1px solid #BFC7D5',
           boxShadow: '0 2px 8px rgba(23, 35, 61, 0.03)',
-          padding: '1.15rem 1.5rem',
+          padding: '0.95rem 1.25rem',
           display: 'flex',
           flexDirection: 'column',
-          gap: '0.85rem',
+          gap: '0.7rem',
         }}
       >
         {/* Section Header */}
@@ -464,9 +464,9 @@ export const StudentDashboard = () => {
             alignItems: 'center',
             justifyContent: 'space-between',
             flexWrap: 'wrap',
-            gap: '0.75rem',
+            gap: '0.65rem',
             borderBottom: '1px solid #EAEFFA',
-            paddingBottom: '0.75rem',
+            paddingBottom: '0.55rem',
           }}
         >
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem' }}>
@@ -562,7 +562,7 @@ export const StudentDashboard = () => {
               style={{
                 display: 'grid',
                 gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))',
-                gap: '0.85rem',
+                gap: '0.7rem',
               }}
             >
               {jobs.map(({ job, matchScore, matchBreakdown }) => (
@@ -572,11 +572,11 @@ export const StudentDashboard = () => {
                     backgroundColor: '#F5F8FF',
                     border: '1px solid #BFC7D5',
                     borderRadius: '10px',
-                    padding: '0.95rem 1.1rem',
+                    padding: '0.8rem 0.95rem',
                     display: 'flex',
                     flexDirection: 'column',
                     justifyContent: 'space-between',
-                    gap: '0.55rem',
+                    gap: '0.45rem',
                     transition: 'transform 0.15s ease, box-shadow 0.15s ease',
                   }}
                 >

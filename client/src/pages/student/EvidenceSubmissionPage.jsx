@@ -380,7 +380,7 @@ export const EvidenceSubmissionPage = () => {
   const rejectedCount = evidenceList.filter((e) => e.verificationStatus === 'rejected').length;
 
   return (
-    <div style={{ maxWidth: '1200px', margin: '0 auto', paddingBottom: '3rem' }}>
+    <div style={{ maxWidth: '100%', margin: '0 auto', paddingBottom: '1rem' }}>
       {/* Page Header */}
       <div
         style={{
@@ -388,18 +388,18 @@ export const EvidenceSubmissionPage = () => {
           flexWrap: 'wrap',
           alignItems: 'center',
           justifyContent: 'space-between',
-          gap: '1rem',
-          marginBottom: '2rem',
+          gap: '0.85rem',
+          marginBottom: '1rem',
         }}
       >
         <div>
-          <div style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', fontSize: '0.8rem', fontWeight: 700, color: '#2455D6', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: '0.25rem' }}>
-            <ShieldCheck size={16} /> Skill Proof Verification Module
+          <div style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', fontSize: '0.78rem', fontWeight: 700, color: '#2455D6', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: '0.15rem' }}>
+            <ShieldCheck size={15} /> Skill Proof Verification Module
           </div>
-          <h1 style={{ fontSize: '1.85rem', fontWeight: 800, color: 'var(--text-main)', margin: '0 0 0.4rem', letterSpacing: '-0.02em' }}>
+          <h1 style={{ fontSize: '1.5rem', fontWeight: 800, color: 'var(--text-main)', margin: '0 0 0.2rem', letterSpacing: '-0.02em' }}>
             Certificate &amp; Evidence Submission
           </h1>
-          <p style={{ color: 'var(--text-muted)', fontSize: '0.95rem', margin: 0 }}>
+          <p style={{ color: 'var(--text-muted)', fontSize: '0.88rem', margin: 0 }}>
             Upload verifiable course, internship, and project certificates. Reviewed and validated by campus placement faculty.
           </p>
         </div>
@@ -409,18 +409,18 @@ export const EvidenceSubmissionPage = () => {
             resetForm();
             setShowUploadModal(true);
           }}
-          className="btn btn-primary"
+          className="btn btn-primary btn-sm"
           style={{
             backgroundColor: '#17233D',
             color: '#FFFFFF',
-            padding: '0.75rem 1.4rem',
-            fontSize: '0.95rem',
+            padding: '0.6rem 1.15rem',
+            fontSize: '0.88rem',
             fontWeight: 700,
             borderRadius: 'var(--radius-md)',
-            boxShadow: '0 4px 12px rgba(20, 33, 61, 0.25)',
+            boxShadow: '0 4px 12px rgba(20, 33, 61, 0.2)',
           }}
         >
-          <Plus size={18} /> Submit New Certificate
+          <Plus size={16} /> Submit New Certificate
         </button>
       </div>
 
@@ -428,21 +428,21 @@ export const EvidenceSubmissionPage = () => {
       {alertMsg.text && (
         <div
           style={{
-            padding: '0.9rem 1.25rem',
+            padding: '0.75rem 1rem',
             borderRadius: 'var(--radius-md)',
-            marginBottom: '1.5rem',
+            marginBottom: '1rem',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
             backgroundColor: alertMsg.type === 'success' ? '#F5F8FF' : '#FCF0F2',
             border: `1px solid ${alertMsg.type === 'success' ? '#C8E6D2' : '#F7D4D7'}`,
             color: alertMsg.type === 'success' ? '#2455D6' : '#C83E4D',
-            fontSize: '0.9rem',
+            fontSize: '0.86rem',
             fontWeight: 600,
           }}
         >
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
-            {alertMsg.type === 'success' ? <CheckCircle2 size={18} /> : <AlertCircle size={18} />}
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.55rem' }}>
+            {alertMsg.type === 'success' ? <CheckCircle2 size={17} /> : <AlertCircle size={17} />}
             <span>{alertMsg.text}</span>
           </div>
           <button
@@ -458,75 +458,75 @@ export const EvidenceSubmissionPage = () => {
       <div
         style={{
           display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))',
-          gap: '1.25rem',
-          marginBottom: '2rem',
+          gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))',
+          gap: '0.85rem',
+          marginBottom: '1rem',
         }}
       >
-        <div className="card" style={{ padding: '1.5rem', borderRadius: 'var(--radius-lg)' }}>
+        <div className="card" style={{ padding: '0.9rem 1.1rem', borderRadius: 'var(--radius-lg)' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <span style={{ fontSize: '0.75rem', fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase' }}>
+            <span style={{ fontSize: '0.72rem', fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase' }}>
               Total Submitted
             </span>
-            <div style={{ width: '38px', height: '38px', borderRadius: 'var(--radius-md)', backgroundColor: '#EBF1FF', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#2455D6' }}>
-              <FileCheck size={20} />
+            <div style={{ width: '32px', height: '32px', borderRadius: 'var(--radius-md)', backgroundColor: '#EBF1FF', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#2455D6' }}>
+              <FileCheck size={17} />
             </div>
           </div>
-          <div style={{ fontSize: '2rem', fontWeight: 800, color: 'var(--text-main)', marginTop: '0.5rem' }}>
+          <div style={{ fontSize: '1.6rem', fontWeight: 800, color: 'var(--text-main)', marginTop: '0.2rem', lineHeight: 1.15 }}>
             {evidenceList.length}
           </div>
-          <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)', marginTop: '0.2rem' }}>
+          <div style={{ fontSize: '0.76rem', color: 'var(--text-muted)', marginTop: '0.15rem' }}>
             Across all categories
           </div>
         </div>
 
-        <div className="card" style={{ padding: '1.5rem', borderRadius: 'var(--radius-lg)' }}>
+        <div className="card" style={{ padding: '0.9rem 1.1rem', borderRadius: 'var(--radius-lg)' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <span style={{ fontSize: '0.75rem', fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase' }}>
+            <span style={{ fontSize: '0.72rem', fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase' }}>
               Pending Verification
             </span>
-            <div style={{ width: '38px', height: '38px', borderRadius: 'var(--radius-md)', backgroundColor: '#FEF7ED', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#E8A23A' }}>
-              <Clock size={20} />
+            <div style={{ width: '32px', height: '32px', borderRadius: 'var(--radius-md)', backgroundColor: '#FEF7ED', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#E8A23A' }}>
+              <Clock size={17} />
             </div>
           </div>
-          <div style={{ fontSize: '2rem', fontWeight: 800, color: '#E8A23A', marginTop: '0.5rem' }}>
+          <div style={{ fontSize: '1.6rem', fontWeight: 800, color: '#E8A23A', marginTop: '0.2rem', lineHeight: 1.15 }}>
             {pendingCount}
           </div>
-          <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)', marginTop: '0.2rem' }}>
+          <div style={{ fontSize: '0.76rem', color: 'var(--text-muted)', marginTop: '0.15rem' }}>
             Queued for reviewer audit
           </div>
         </div>
 
-        <div className="card" style={{ padding: '1.5rem', borderRadius: 'var(--radius-lg)' }}>
+        <div className="card" style={{ padding: '0.9rem 1.1rem', borderRadius: 'var(--radius-lg)' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <span style={{ fontSize: '0.75rem', fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase' }}>
+            <span style={{ fontSize: '0.72rem', fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase' }}>
               Verified &amp; Approved
             </span>
-            <div style={{ width: '38px', height: '38px', borderRadius: 'var(--radius-md)', backgroundColor: '#F5F8FF', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#2455D6' }}>
-              <CheckCircle2 size={20} />
+            <div style={{ width: '32px', height: '32px', borderRadius: 'var(--radius-md)', backgroundColor: '#F5F8FF', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#2455D6' }}>
+              <CheckCircle2 size={17} />
             </div>
           </div>
-          <div style={{ fontSize: '2rem', fontWeight: 800, color: '#2455D6', marginTop: '0.5rem' }}>
+          <div style={{ fontSize: '1.6rem', fontWeight: 800, color: '#2455D6', marginTop: '0.2rem', lineHeight: 1.15 }}>
             {verifiedCount}
           </div>
-          <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)', marginTop: '0.2rem' }}>
+          <div style={{ fontSize: '0.76rem', color: 'var(--text-muted)', marginTop: '0.15rem' }}>
             Credited to Skill Passport
           </div>
         </div>
 
-        <div className="card" style={{ padding: '1.5rem', borderRadius: 'var(--radius-lg)' }}>
+        <div className="card" style={{ padding: '0.9rem 1.1rem', borderRadius: 'var(--radius-lg)' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <span style={{ fontSize: '0.75rem', fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase' }}>
+            <span style={{ fontSize: '0.72rem', fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase' }}>
               Needs Attention
             </span>
-            <div style={{ width: '38px', height: '38px', borderRadius: 'var(--radius-md)', backgroundColor: '#FCF0F2', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#C83E4D' }}>
-              <AlertTriangle size={20} />
+            <div style={{ width: '32px', height: '32px', borderRadius: 'var(--radius-md)', backgroundColor: '#FCF0F2', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#C83E4D' }}>
+              <AlertTriangle size={17} />
             </div>
           </div>
-          <div style={{ fontSize: '2rem', fontWeight: 800, color: '#C83E4D', marginTop: '0.5rem' }}>
+          <div style={{ fontSize: '1.6rem', fontWeight: 800, color: '#C83E4D', marginTop: '0.2rem', lineHeight: 1.15 }}>
             {rejectedCount}
           </div>
-          <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)', marginTop: '0.2rem' }}>
+          <div style={{ fontSize: '0.76rem', color: 'var(--text-muted)', marginTop: '0.15rem' }}>
             Actionable / Resubmit allowed
           </div>
         </div>
@@ -536,14 +536,14 @@ export const EvidenceSubmissionPage = () => {
       <div
         className="card"
         style={{
-          padding: '1.25rem',
+          padding: '0.8rem 1rem',
           borderRadius: 'var(--radius-lg)',
-          marginBottom: '1.75rem',
+          marginBottom: '1rem',
           display: 'flex',
           flexWrap: 'wrap',
           alignItems: 'center',
           justifyContent: 'space-between',
-          gap: '1rem',
+          gap: '0.75rem',
         }}
       >
         {/* Category Tabs */}
@@ -652,19 +652,19 @@ export const EvidenceSubmissionPage = () => {
 
       {/* Submissions List */}
       {loading ? (
-        <div className="card" style={{ padding: '3rem', textAlign: 'center', color: 'var(--text-muted)' }}>
-          <RefreshCw size={24} className="animate-spin" style={{ margin: '0 auto 1rem' }} />
+        <div className="card" style={{ padding: '2rem', textAlign: 'center', color: 'var(--text-muted)' }}>
+          <RefreshCw size={22} className="animate-spin" style={{ margin: '0 auto 0.75rem' }} />
           <div>Loading your submitted certificates &amp; evidence...</div>
         </div>
       ) : filteredEvidence.length === 0 ? (
-        <div className="card" style={{ padding: '3.5rem 2rem', textAlign: 'center', borderRadius: 'var(--radius-lg)' }}>
-          <div style={{ width: '56px', height: '56px', borderRadius: '50%', backgroundColor: '#FAFAF5', border: '1px solid var(--border-light)', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', color: 'var(--text-muted)', marginBottom: '1rem' }}>
-            <FileText size={28} />
+        <div className="card" style={{ padding: '2rem 1.5rem', textAlign: 'center', borderRadius: 'var(--radius-lg)' }}>
+          <div style={{ width: '48px', height: '48px', borderRadius: '50%', backgroundColor: '#FAFAF5', border: '1px solid var(--border-light)', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', color: 'var(--text-muted)', marginBottom: '0.65rem' }}>
+            <FileText size={24} />
           </div>
-          <h3 style={{ fontSize: '1.15rem', fontWeight: 700, margin: '0 0 0.5rem', color: 'var(--text-main)' }}>
+          <h3 style={{ fontSize: '1.1rem', fontWeight: 700, margin: '0 0 0.35rem', color: 'var(--text-main)' }}>
             No Evidence Records Found
           </h3>
-          <p style={{ color: 'var(--text-muted)', fontSize: '0.9rem', maxWidth: '420px', margin: '0 auto 1.5rem' }}>
+          <p style={{ color: 'var(--text-muted)', fontSize: '0.875rem', maxWidth: '440px', margin: '0 auto 1rem' }}>
             {evidenceList.length === 0
               ? 'You have not submitted any course certificates, internship letters, or project credentials yet.'
               : 'No submissions matched your selected filters or search terms.'}
@@ -674,14 +674,14 @@ export const EvidenceSubmissionPage = () => {
               resetForm();
               setShowUploadModal(true);
             }}
-            className="btn btn-primary"
+            className="btn btn-primary btn-sm"
             style={{ backgroundColor: '#17233D' }}
           >
-            <Plus size={16} /> Submit Your First Certificate
+            <Plus size={15} /> Submit Your First Certificate
           </button>
         </div>
       ) : (
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr', gap: '1rem' }}>
+        <div style={{ display: 'grid', gridTemplateColumns: '1fr', gap: '0.75rem' }}>
           {filteredEvidence.map((item) => {
             const isVerified = item.verificationStatus === 'verified';
             const isRejected = item.verificationStatus === 'rejected';
@@ -692,12 +692,12 @@ export const EvidenceSubmissionPage = () => {
                 key={item._id}
                 className="card"
                 style={{
-                  padding: '1.5rem',
+                  padding: '1rem 1.2rem',
                   borderRadius: 'var(--radius-lg)',
                   borderLeft: `4px solid ${isVerified ? '#2455D6' : isRejected ? '#C83E4D' : '#E8A23A'}`,
                   display: 'flex',
                   flexDirection: 'column',
-                  gap: '1rem',
+                  gap: '0.65rem',
                   boxShadow: 'var(--shadow-sm)',
                 }}
               >

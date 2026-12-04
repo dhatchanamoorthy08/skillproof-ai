@@ -33,26 +33,27 @@ export const SkillGapPage = () => {
       <div
         className="card"
         style={{
-          marginBottom: '2rem',
+          marginBottom: '1rem',
+          padding: '1rem 1.25rem',
           display: 'flex',
           justifyContent: 'space-between',
           alignItems: 'center',
           flexWrap: 'wrap',
-          gap: '1rem',
+          gap: '0.85rem',
         }}
       >
         <div>
-          <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.4rem', color: '#2563eb', fontSize: '0.85rem', fontWeight: 600, marginBottom: '0.35rem' }}>
-            <BarChart3 size={16} /> Market Readiness Benchmark
+          <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.35rem', color: '#2563eb', fontSize: '0.8rem', fontWeight: 600, marginBottom: '0.2rem' }}>
+            <BarChart3 size={15} /> Market Readiness Benchmark
           </div>
-          <h2 style={{ fontSize: '1.85rem', fontWeight: 800, margin: 0 }}>Skill Gap Analysis</h2>
-          <p style={{ color: 'var(--text-muted)', fontSize: '0.925rem' }}>
+          <h2 style={{ fontSize: '1.5rem', fontWeight: 800, margin: 0 }}>Skill Gap Analysis</h2>
+          <p style={{ color: 'var(--text-muted)', fontSize: '0.88rem', margin: '0.15rem 0 0' }}>
             Compare your verified Skill Passport against real production requirements for your target role.
           </p>
         </div>
 
-        <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
-          <label style={{ fontSize: '0.875rem', fontWeight: 600, color: 'var(--text-muted)' }}>Role:</label>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem' }}>
+          <label style={{ fontSize: '0.85rem', fontWeight: 600, color: 'var(--text-muted)' }}>Role:</label>
           <select
             className="form-control form-select"
             value={selectedRole}
@@ -62,30 +63,30 @@ export const SkillGapPage = () => {
             <option value="Full Stack Developer">Full Stack Developer</option>
             <option value="Frontend Developer">Frontend Developer</option>
             <option value="Backend Developer">Backend Developer</option>
-            <option value="AI & Machine Learning Specialist">AI & Machine Learning Specialist</option>
+            <option value="AI & Machine Learning Specialist">AI &amp; Machine Learning Specialist</option>
           </select>
         </div>
       </div>
 
       {loading ? (
-        <div style={{ textAlign: 'center', padding: '4rem', color: 'var(--text-muted)' }}>
+        <div style={{ textAlign: 'center', padding: '2.5rem', color: 'var(--text-muted)' }}>
           Computing evidence-weighted skill overlap...
         </div>
       ) : (
         <>
           {/* Overall Coverage Card */}
-          <div className="card" style={{ marginBottom: '2rem' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.75rem' }}>
+          <div className="card" style={{ marginBottom: '1rem', padding: '0.95rem 1.25rem' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.5rem' }}>
               <div>
-                <h3 className="card-title">Role Competency Coverage</h3>
-                <p className="card-subtitle">Calculated across verified assessments, code projects, and claimed skills</p>
+                <h3 className="card-title" style={{ margin: 0 }}>Role Competency Coverage</h3>
+                <p className="card-subtitle" style={{ margin: '0.1rem 0 0' }}>Calculated across verified assessments, code projects, and claimed skills</p>
               </div>
-              <div style={{ fontSize: '2rem', fontWeight: 800, color: 'var(--primary)' }}>
+              <div style={{ fontSize: '1.65rem', fontWeight: 800, color: 'var(--primary)', lineHeight: 1 }}>
                 {gapData?.coveragePercentage || 0}%
               </div>
             </div>
 
-            <div style={{ height: '12px', backgroundColor: 'var(--bg-card-subtle)', borderRadius: '6px', overflow: 'hidden' }}>
+            <div style={{ height: '10px', backgroundColor: 'var(--bg-card-subtle)', borderRadius: '6px', overflow: 'hidden' }}>
               <div
                 style={{
                   width: `${gapData?.coveragePercentage || 0}%`,
@@ -99,24 +100,24 @@ export const SkillGapPage = () => {
           </div>
 
           {/* 3 Categories Grid */}
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: '1.5rem' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(290px, 1fr))', gap: '1rem' }}>
             {/* Demonstrated Skills */}
             <div className="card" style={{ borderTop: '4px solid #10b981' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '1rem' }}>
-                <CheckCircle2 size={20} color="#10b981" />
-                <h3 style={{ fontSize: '1.15rem', fontWeight: 700 }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem', marginBottom: '0.45rem' }}>
+                <CheckCircle2 size={18} color="#10b981" />
+                <h3 style={{ fontSize: '1.05rem', fontWeight: 700, margin: 0 }}>
                   Demonstrated / Assessed ({gapData?.demonstrated?.length || 0})
                 </h3>
               </div>
-              <p style={{ fontSize: '0.825rem', color: 'var(--text-muted)', marginBottom: '1.25rem' }}>
+              <p style={{ fontSize: '0.8rem', color: 'var(--text-muted)', marginBottom: '0.75rem' }}>
                 These skills are verified through test results or practical code delivery.
               </p>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
                 {gapData?.demonstrated?.map((item) => (
                   <div
                     key={item.skillName}
                     style={{
-                      padding: '0.75rem 1rem',
+                      padding: '0.55rem 0.85rem',
                       borderRadius: 'var(--radius-md)',
                       backgroundColor: 'var(--bg-card-subtle)',
                       display: 'flex',
@@ -124,7 +125,7 @@ export const SkillGapPage = () => {
                       justifyContent: 'space-between',
                     }}
                   >
-                    <span style={{ fontWeight: 600 }}>{item.skillName}</span>
+                    <span style={{ fontWeight: 600, fontSize: '0.88rem' }}>{item.skillName}</span>
                     <SkillBadge status={item.status} />
                   </div>
                 ))}
@@ -133,37 +134,37 @@ export const SkillGapPage = () => {
 
             {/* Partially Supported */}
             <div className="card" style={{ borderTop: '4px solid #f59e0b' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '1rem' }}>
-                <HelpCircle size={20} color="#f59e0b" />
-                <h3 style={{ fontSize: '1.15rem', fontWeight: 700 }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem', marginBottom: '0.45rem' }}>
+                <HelpCircle size={18} color="#f59e0b" />
+                <h3 style={{ fontSize: '1.05rem', fontWeight: 700, margin: 0 }}>
                   Partially Supported ({gapData?.partial?.length || 0})
                 </h3>
               </div>
-              <p style={{ fontSize: '0.825rem', color: 'var(--text-muted)', marginBottom: '1.25rem' }}>
+              <p style={{ fontSize: '0.8rem', color: 'var(--text-muted)', marginBottom: '0.75rem' }}>
                 Skills claimed in profile, but lacking proctored assessment or project proof.
               </p>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
                 {gapData?.partial?.length === 0 ? (
-                  <div style={{ fontSize: '0.85rem', color: 'var(--text-muted)' }}>None in this state.</div>
+                  <div style={{ fontSize: '0.84rem', color: 'var(--text-muted)' }}>None in this state.</div>
                 ) : (
                   gapData?.partial?.map((item) => (
                     <div
                       key={item.skillName}
                       style={{
-                        padding: '0.75rem 1rem',
+                        padding: '0.55rem 0.85rem',
                         borderRadius: 'var(--radius-md)',
                         backgroundColor: '#fffbeb',
                         border: '1px solid #fde68a',
                         display: 'flex',
                         flexDirection: 'column',
-                        gap: '0.25rem',
+                        gap: '0.2rem',
                       }}
                     >
                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                        <span style={{ fontWeight: 600, color: '#92400e' }}>{item.skillName}</span>
+                        <span style={{ fontWeight: 600, fontSize: '0.88rem', color: '#92400e' }}>{item.skillName}</span>
                         <span className="badge badge-claimed">Claimed Only</span>
                       </div>
-                      <span style={{ fontSize: '0.75rem', color: '#b45309' }}>{item.reason}</span>
+                      <span style={{ fontSize: '0.74rem', color: '#b45309' }}>{item.reason}</span>
                     </div>
                   ))
                 )}
@@ -172,18 +173,18 @@ export const SkillGapPage = () => {
 
             {/* Missing Skills */}
             <div className="card" style={{ borderTop: '4px solid #ef4444' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '1rem' }}>
-                <AlertCircle size={20} color="#ef4444" />
-                <h3 style={{ fontSize: '1.15rem', fontWeight: 700 }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem', marginBottom: '0.45rem' }}>
+                <AlertCircle size={18} color="#ef4444" />
+                <h3 style={{ fontSize: '1.05rem', fontWeight: 700, margin: 0 }}>
                   Missing Benchmark Skills ({gapData?.missing?.length || 0})
                 </h3>
               </div>
-              <p style={{ fontSize: '0.825rem', color: 'var(--text-muted)', marginBottom: '1.25rem' }}>
+              <p style={{ fontSize: '0.8rem', color: 'var(--text-muted)', marginBottom: '0.75rem' }}>
                 Required competencies currently absent from your passport.
               </p>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
                 {gapData?.missing?.length === 0 ? (
-                  <div style={{ fontSize: '0.85rem', color: '#16a34a' }}>
+                  <div style={{ fontSize: '0.84rem', color: '#16a34a' }}>
                     Congratulations! You cover all required benchmark skills for this role.
                   </div>
                 ) : (
@@ -191,7 +192,7 @@ export const SkillGapPage = () => {
                     <div
                       key={item.skillName}
                       style={{
-                        padding: '0.75rem 1rem',
+                        padding: '0.55rem 0.85rem',
                         borderRadius: 'var(--radius-md)',
                         backgroundColor: '#fef2f2',
                         border: '1px solid #fecaca',
@@ -201,8 +202,8 @@ export const SkillGapPage = () => {
                       }}
                     >
                       <div>
-                        <div style={{ fontWeight: 600, color: '#991b1b' }}>{item.skillName}</div>
-                        <div style={{ fontSize: '0.75rem', color: '#b91c1c' }}>{item.action}</div>
+                        <div style={{ fontWeight: 600, fontSize: '0.88rem', color: '#991b1b' }}>{item.skillName}</div>
+                        <div style={{ fontSize: '0.74rem', color: '#b91c1c' }}>{item.action}</div>
                       </div>
                       <span className="badge badge-support">High Priority</span>
                     </div>
