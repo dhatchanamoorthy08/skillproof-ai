@@ -24,6 +24,7 @@ export const Navbar = ({ onToggleMobileMenu, isMobileMenuOpen }) => {
       className="topbar"
       style={{
         height: '70px',
+        flexShrink: 0,
         background: 'rgba(255, 255, 255, 0.96)',
         backdropFilter: 'blur(12px)',
         WebkitBackdropFilter: 'blur(12px)',
@@ -32,8 +33,7 @@ export const Navbar = ({ onToggleMobileMenu, isMobileMenuOpen }) => {
         alignItems: 'center',
         justifyContent: 'space-between',
         padding: '0 2rem',
-        position: 'sticky',
-        top: 0,
+        position: 'relative',
         zIndex: 40,
         boxShadow: '0 1px 3px rgba(23, 35, 61, 0.03)',
       }}

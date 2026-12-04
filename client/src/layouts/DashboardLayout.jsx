@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useRef } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
 import { Sidebar } from '../components/Sidebar';
 import { Navbar } from '../components/Navbar';
@@ -6,10 +6,14 @@ import { Navbar } from '../components/Navbar';
 export const DashboardLayout = () => {
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
   const location = useLocation();
+  const mainScrollRef = useRef(null);
 
-  // Close mobile sidebar on route change
+  // Close mobile sidebar and reset main scroll position on route change
   React.useEffect(() => {
     setMobileSidebarOpen(false);
+    if (mainScrollRef.current) {
+      mainScrollRef.current.scrollTo({ top: 0, behavior: 'auto' });
+    }
   }, [location.pathname]);
 
   return (
@@ -32,9 +36,11 @@ export const DashboardLayout = () => {
           onToggleMobileMenu={() => setMobileSidebarOpen((prev) => !prev)}
           isMobileMenuOpen={mobileSidebarOpen}
         />
-        <main className="page-wrapper">
-          <Outlet />
-        </main>
+        <div ref={mainScrollRef} className="main-scroll-area" tabIndex={-1}>
+          <main className="page-wrapper">
+            <Outlet />
+          </main>
+        </div>
       </div>
     </div>
   );

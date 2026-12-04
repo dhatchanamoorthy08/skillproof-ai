@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { SkillProofLogo } from '../../components/SkillProofLogo';
 import {
@@ -43,7 +43,15 @@ export const AdminPanel = () => {
 
   // Active Navigation Tab
   const [activeTab, setActiveTab] = useState('overview');
+  const contentAreaRef = useRef(null);
   const [loading, setLoading] = useState(false);
+
+  // Reset admin content scroll position on tab switch
+  useEffect(() => {
+    if (contentAreaRef.current) {
+      contentAreaRef.current.scrollTop = 0;
+    }
+  }, [activeTab]);
   const [refreshTrigger, setRefreshTrigger] = useState(0);
   const [feedback, setFeedback] = useState({ type: '', message: '' });
 
@@ -631,22 +639,29 @@ export const AdminPanel = () => {
   const styles = {
     container: {
       display: 'flex',
-      minHeight: '100vh',
+      height: '100vh',
+      width: '100%',
+      overflow: 'hidden',
+      boxSizing: 'border-box',
       backgroundColor: '#F5F8FF',
       fontFamily: "'Inter', -apple-system, BlinkMacSystemFont, sans-serif",
       color: '#17233D',
     },
     sidebar: {
       width: '260px',
+      height: '100%',
       backgroundColor: '#17233D',
       color: '#F5F8FF',
       display: 'flex',
       flexDirection: 'column',
       flexShrink: 0,
+      overflow: 'hidden',
+      boxSizing: 'border-box',
       borderRight: '1px solid #383838',
     },
     sidebarHeader: {
       padding: '24px 20px',
+      flexShrink: 0,
       borderBottom: '1px solid rgba(255,255,255,0.08)',
     },
     navItem: (active) => ({
@@ -666,25 +681,32 @@ export const AdminPanel = () => {
     }),
     main: {
       flex: 1,
+      minWidth: 0,
+      minHeight: 0,
+      height: '100%',
       display: 'flex',
       flexDirection: 'column',
-      overflowX: 'hidden',
+      overflow: 'hidden',
     },
     topNav: {
       height: activeTab === 'overview' ? '50px' : '64px',
+      flexShrink: 0,
       backgroundColor: '#FFFFFF',
       borderBottom: '1px solid #BFC7D5',
       display: 'flex',
       alignItems: 'center',
       justifyContent: 'space-between',
       padding: activeTab === 'overview' ? '0 20px' : '0 28px',
-      position: 'sticky',
-      top: 0,
+      position: 'relative',
       zIndex: 20,
     },
     contentArea: {
       padding: activeTab === 'overview' ? '10px 18px' : '28px',
       flex: 1,
+      minHeight: 0,
+      overflowY: 'auto',
+      overflowX: 'hidden',
+      boxSizing: 'border-box',
     },
     card: {
       backgroundColor: '#FFFFFF',
@@ -798,7 +820,7 @@ export const AdminPanel = () => {
           <SkillProofLogo size={34} theme="dark" subtitle="ADMIN CONTROL PANEL" />
         </div>
 
-        <nav style={{ padding: '14px 0', flex: 1, overflowY: 'auto' }}>
+        <nav style={{ padding: '14px 0', flex: 1, minHeight: 0, overflowY: 'auto' }}>
           <div style={styles.navItem(activeTab === 'overview')} onClick={() => setActiveTab('overview')}>
             <LayoutDashboard size={18} color={activeTab === 'overview' ? '#2455D6' : '#BFC7D5'} />
             Dashboard Overview
@@ -841,6 +863,7 @@ export const AdminPanel = () => {
         <div
           style={{
             padding: '16px 20px',
+            flexShrink: 0,
             borderTop: '1px solid rgba(255,255,255,0.08)',
             display: 'flex',
             alignItems: 'center',
@@ -942,6 +965,7 @@ export const AdminPanel = () => {
 
         {/* Content Area */}
         <main
+          ref={contentAreaRef}
           style={styles.contentArea}
           className={activeTab === 'overview' ? 'admin-overview-content-area' : ''}
         >
