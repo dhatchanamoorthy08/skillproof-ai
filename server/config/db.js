@@ -8,7 +8,7 @@ mongoose.set('bufferTimeoutMS', 1000);
 let connectPromise = null;
 let demoSeedDone = false;
 let lastFailureAt = 0;
-const RETRY_COOLDOWN_MS = 15000;
+const RETRY_COOLDOWN_MS = 60000;
 
 const connectDB = async () => {
   if (mongoose.connection.readyState === 1) {
@@ -19,8 +19,8 @@ const connectDB = async () => {
     return connectPromise;
   }
 
-  // Avoid blocking local offline fallback requests with repeated immediate connection retries
-  if (lastFailureAt && Date.now() - lastFailureAt < RETRY_COOLDOWN_MS && !process.env.MONGODB_URI) {
+  // Cooldown after a failed connection attempt so API requests do not stall waiting for timeouts
+  if (lastFailureAt && Date.now() - lastFailureAt < RETRY_COOLDOWN_MS) {
     return false;
   }
 

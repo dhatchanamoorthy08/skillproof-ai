@@ -1,4 +1,5 @@
 const express = require('express');
+const mongoose = require('mongoose');
 const cors = require('cors');
 const helmet = require('helmet');
 const morgan = require('morgan');
@@ -86,6 +87,7 @@ app.get('/api/v1/health', (req, res) => {
   res.json({
     status: 'healthy',
     platform: 'SkillProof AI Platform',
+    database: mongoose.connection.readyState === 1 ? 'mongodb' : 'fallback',
     timestamp: new Date().toISOString(),
   });
 });

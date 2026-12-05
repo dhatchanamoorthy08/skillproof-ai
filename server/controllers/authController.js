@@ -202,8 +202,8 @@ const register = async (req, res, next) => {
       await connectDB();
     }
 
-    const requiresPrimaryDb = Boolean(process.env.VERCEL || (process.env.NODE_ENV === 'production' && process.env.MONGODB_URI));
-    if (mongoose.connection.readyState !== 1 && requiresPrimaryDb) {
+    // On Vercel serverless (read-only filesystem), persistent primary DB is mandatory
+    if (mongoose.connection.readyState !== 1 && process.env.VERCEL) {
       return res.status(503).json({
         success: false,
         message: 'Unable to connect to the server. Please try again.',
@@ -574,8 +574,7 @@ const login = async (req, res, next) => {
       await connectDB();
     }
 
-    const requiresPrimaryDb = Boolean(process.env.VERCEL || (process.env.NODE_ENV === 'production' && process.env.MONGODB_URI));
-    if (mongoose.connection.readyState !== 1 && requiresPrimaryDb) {
+    if (mongoose.connection.readyState !== 1 && process.env.VERCEL) {
       return res.status(503).json({
         success: false,
         message: 'Unable to connect to the server. Please try again.',
