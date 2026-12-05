@@ -170,18 +170,18 @@ const register = async (req, res, next) => {
       });
     }
 
-    // Role Escalation Defense: Placement Officer & Admin accounts cannot be self-registered
-    if (role === 'placement_officer' || role === 'admin') {
+    // Role Escalation Defense: Admin accounts cannot be self-registered
+    if (role === 'admin') {
       return res.status(403).json({
         success: false,
-        message: 'Placement Officer and Administrator accounts cannot be self-registered. They must be provisioned directly by campus administration.',
+        message: 'Administrator accounts cannot be self-registered. They must be provisioned directly by campus administration.',
       });
     }
 
-    if (role !== 'student' && role !== 'recruiter') {
+    if (!['student', 'recruiter', 'placement_officer'].includes(role)) {
       return res.status(400).json({
         success: false,
-        message: 'Invalid registration role. Only Student and Recruiter accounts can be created.',
+        message: 'Invalid registration role. Only Student, Recruiter, and Placement Officer accounts can be created.',
       });
     }
 

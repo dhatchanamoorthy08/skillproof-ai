@@ -542,11 +542,11 @@ export const Register = () => {
           </p>
         </div>
 
-        {/* Role Selector Tabs (Student & HR Recruiter self-registration) */}
+        {/* Role Selector Tabs (Student, Recruiter & Placement Officer registration) */}
         <div
           style={{
             display: 'grid',
-            gridTemplateColumns: '1fr 1fr',
+            gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))',
             gap: '0.75rem',
             marginBottom: '0.75rem',
           }}
@@ -594,9 +594,31 @@ export const Register = () => {
             <Building2 size={20} />
             HR Recruiter
           </button>
+
+          <button
+            type="button"
+            onClick={() => setRole('placement_officer')}
+            style={{
+              padding: '0.75rem 0.5rem',
+              borderRadius: 'var(--radius-md)',
+              border: role === 'placement_officer' ? '2px solid #4f46e5' : '1px solid var(--border-light)',
+              background: role === 'placement_officer' ? '#eef2ff' : '#ffffff',
+              color: role === 'placement_officer' ? '#3730a3' : 'var(--text-muted)',
+              display: 'flex',
+              flexDirection: 'column',
+              alignItems: 'center',
+              gap: '0.35rem',
+              fontSize: '0.85rem',
+              fontWeight: 600,
+              cursor: 'pointer',
+            }}
+          >
+            <Users size={20} />
+            Placement Officer
+          </button>
         </div>
         <p style={{ textAlign: 'center', fontSize: '0.75rem', color: 'var(--text-muted)', margin: '0 0 1.5rem' }}>
-          Campus Placement Officer and Admin accounts are provisioned directly by institutional administration.
+          Administrator accounts cannot be self-registered and are provisioned directly by institutional administration.
         </p>
 
         {/* Error Notification */}

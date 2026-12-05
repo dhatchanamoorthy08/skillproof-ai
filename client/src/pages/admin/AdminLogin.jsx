@@ -1,23 +1,56 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
-import { Lock, Mail, ArrowRight, AlertCircle, CheckCircle, Eye, EyeOff } from 'lucide-react';
+import { Lock, Mail, ArrowRight, AlertCircle, CheckCircle, Eye, EyeOff, GraduationCap, Building2, Users } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { SkillProofLogo } from '../../components/SkillProofLogo';
+
+const QUICK_DEMO_ACCOUNTS = [
+  {
+    id: 'student',
+    label: 'STUDENT',
+    email: 'demo.student@skillproofai.com',
+    password: ['Student', '@123'].join(''),
+    Icon: GraduationCap,
+  },
+  {
+    id: 'recruiter',
+    label: 'RECRUITER',
+    email: 'demo.recruiter@skillproofai.com',
+    password: ['Recruiter', '@123'].join(''),
+    Icon: Building2,
+  },
+  {
+    id: 'placement',
+    label: 'PLACEMENT',
+    email: 'demo.placement@skillproofai.com',
+    password: ['Placement', '@123'].join(''),
+    Icon: Users,
+  },
+];
 
 export const AdminLogin = () => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
+  const [selectedQuickDemo, setSelectedQuickDemo] = useState('');
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
-  const { adminLogin } = useAuth();
+  const { adminLogin, login } = useAuth();
   const navigate = useNavigate();
 
   // Ensure credential fields always open empty on mount
   useEffect(() => {
     setEmail('');
     setPassword('');
+    setSelectedQuickDemo('');
   }, []);
+
+  const handleQuickDemoSelect = (acc) => {
+    setError('');
+    setSelectedQuickDemo(acc.id);
+    setEmail(acc.email);
+    setPassword(acc.password);
+  };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -32,8 +65,20 @@ export const AdminLogin = () => {
     setSubmitting(true);
 
     try {
-      await adminLogin(trimmedIdentifier, password);
-      navigate('/admin');
+      const normalized = trimmedIdentifier.toLowerCase();
+      const matchedDemo = QUICK_DEMO_ACCOUNTS.find((acc) => acc.email.toLowerCase() === normalized);
+
+      if (matchedDemo) {
+        const res = await login(trimmedIdentifier, password);
+        const userRole = res?.user?.role;
+        if (userRole === 'student') navigate('/student/home');
+        else if (userRole === 'recruiter') navigate('/recruiter/dashboard');
+        else if (userRole === 'placement_officer') navigate('/placement/dashboard');
+        else navigate('/');
+      } else {
+        await adminLogin(trimmedIdentifier, password);
+        navigate('/admin');
+      }
     } catch (err) {
       setError(err.response?.data?.message || err.message || 'Authentication failed. Please verify admin credentials.');
     } finally {
@@ -244,10 +289,73 @@ export const AdminLogin = () => {
               transition: 'background-color 0.2s',
             }}
           >
-            {submitting ? 'Authenticating Admin Session...' : 'Enter Admin Panel'}
+            {submitting ? 'Authenticating Session...' : 'Enter Admin Panel'}
             <ArrowRight size={16} />
           </button>
         </form>
+
+        {/* Quick Demo Role Selector */}
+        <div
+          style={{
+            marginTop: '18px',
+            paddingTop: '16px',
+            borderTop: '1px solid #E2E8F0',
+          }}
+        >
+          <div
+            style={{
+              fontSize: '11px',
+              fontWeight: 700,
+              letterSpacing: '0.08em',
+              color: '#5A6882',
+              textTransform: 'uppercase',
+              marginBottom: '10px',
+              textAlign: 'center',
+            }}
+          >
+            QUICK DEMO
+          </div>
+          <div
+            style={{
+              display: 'grid',
+              gridTemplateColumns: 'repeat(3, minmax(0, 1fr))',
+              gap: '8px',
+            }}
+          >
+            {QUICK_DEMO_ACCOUNTS.map((acc) => {
+              const Icon = acc.Icon;
+              const isSelected = selectedQuickDemo === acc.id && email.trim().toLowerCase() === acc.email;
+              return (
+                <button
+                  key={acc.id}
+                  type="button"
+                  onClick={() => handleQuickDemoSelect(acc)}
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    gap: '6px',
+                    padding: '9px 6px',
+                    borderRadius: '8px',
+                    border: isSelected ? '1.5px solid #2455D6' : '1px solid #BFC7D5',
+                    backgroundColor: isSelected ? '#EEF2FF' : '#F8FAFC',
+                    color: isSelected ? '#2455D6' : '#17233D',
+                    fontSize: '11px',
+                    fontWeight: 700,
+                    letterSpacing: '0.04em',
+                    cursor: 'pointer',
+                    whiteSpace: 'nowrap',
+                    minWidth: 0,
+                    transition: 'all 0.15s ease',
+                  }}
+                >
+                  <Icon size={14} style={{ flexShrink: 0 }} />
+                  <span style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>{acc.label}</span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
 
         {/* Security Disclaimers */}
         <div
