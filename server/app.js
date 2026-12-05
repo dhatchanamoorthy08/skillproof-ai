@@ -84,10 +84,14 @@ app.use(
 
 // Health check endpoint
 app.get('/api/v1/health', (req, res) => {
+  const remoteDbConfigured = Boolean(
+    process.env.MONGODB_URI && !/localhost|127\.0\.0\.1/i.test(process.env.MONGODB_URI)
+  );
   res.json({
     status: 'healthy',
     platform: 'SkillProof AI Platform',
     database: mongoose.connection.readyState === 1 ? 'mongodb' : 'fallback',
+    remoteDbConfigured,
     timestamp: new Date().toISOString(),
   });
 });

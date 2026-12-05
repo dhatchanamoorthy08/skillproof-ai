@@ -29,7 +29,7 @@ const connectDB = async () => {
   connectPromise = (async () => {
     try {
       const conn = await mongoose.connect(mongoUri, {
-        serverSelectionTimeoutMS: process.env.MONGODB_URI ? 5000 : 2000,
+        serverSelectionTimeoutMS: process.env.MONGODB_URI ? 10000 : 2000,
       });
       lastFailureAt = 0;
       console.log(`[MongoDB] Connected successfully to: ${conn.connection.host}/${conn.connection.name}`);

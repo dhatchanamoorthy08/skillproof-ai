@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { SkillProofLogo } from '../../components/SkillProofLogo';
 import {
@@ -19,12 +19,14 @@ export const Login = () => {
   const [error, setError] = useState('');
   const [successMsg, setSuccessMsg] = useState('');
   const [loading, setLoading] = useState(false);
+  const [inputsUnlocked, setInputsUnlocked] = useState(false);
+  const fieldKey = useMemo(() => Math.random().toString(36).slice(2, 8), []);
 
   const { login, isRestricted } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
 
-  // Ensure credential fields start empty on mount
+  // Ensure credential fields always start empty and unlock only on user interaction to block browser autofill
   useEffect(() => {
     setEmail('');
     setPassword('');
@@ -179,14 +181,21 @@ export const Login = () => {
             </label>
             <input
               id="login-identifier"
-              name="loginIdentifier"
+              name={`sp-identifier-${fieldKey}`}
               type="text"
               className="form-control"
               placeholder="Enter your email or user ID"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
+              onFocus={() => setInputsUnlocked(true)}
+              onPointerDown={() => setInputsUnlocked(true)}
+              onTouchStart={() => setInputsUnlocked(true)}
+              readOnly={!inputsUnlocked}
               autoComplete="off"
+              autoCapitalize="none"
               spellCheck={false}
+              data-lpignore="true"
+              data-form-type="other"
               required
             />
           </div>
@@ -198,13 +207,19 @@ export const Login = () => {
             <div style={{ position: 'relative' }}>
               <input
                 id="login-password"
-                name="loginPassword"
+                name={`sp-password-${fieldKey}`}
                 type={showPassword ? 'text' : 'password'}
                 className="form-control"
                 placeholder="Enter your password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
+                onFocus={() => setInputsUnlocked(true)}
+                onPointerDown={() => setInputsUnlocked(true)}
+                onTouchStart={() => setInputsUnlocked(true)}
+                readOnly={!inputsUnlocked}
                 autoComplete="new-password"
+                data-lpignore="true"
+                data-form-type="other"
                 required
                 style={{ paddingRight: '2.5rem' }}
               />

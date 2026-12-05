@@ -805,6 +805,9 @@ export const Register = () => {
                 className="form-control"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
+                autoComplete="off"
+                autoCapitalize="none"
+                spellCheck={false}
                 required
               />
             </div>
