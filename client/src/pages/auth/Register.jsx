@@ -381,90 +381,98 @@ export const Register = () => {
     const finalTargetRole = isCustomRole ? customRole.trim() || 'Software Engineer' : targetRole;
 
     try {
-      await register({
-        role,
-        fullName: fullName.trim(),
-        email: email.trim().toLowerCase(),
-        password,
-        avatar: userPhoto,
-        // Student fields
-        collegeName: role === 'placement_officer' ? placementCollegeName.trim() : collegeName.trim(),
-        department: role === 'placement_officer' ? placementDepartment.trim() : department,
-        companyName: companyName.trim(),
-        targetRole: finalTargetRole,
-        dob,
-        yearOfPassing,
-        degree,
-        cgpa: cgpa.trim(),
-        country:
-          role === 'recruiter'
-            ? recruiterCountry
-            : role === 'placement_officer'
-            ? placementCountry
-            : country,
-        state:
-          role === 'recruiter'
-            ? recruiterState.trim()
-            : role === 'placement_officer'
-            ? placementState.trim()
-            : state.trim(),
-        district:
-          role === 'recruiter'
-            ? recruiterDistrict.trim()
-            : role === 'placement_officer'
-            ? placementDistrict.trim()
-            : district.trim(),
-        city:
-          role === 'recruiter'
-            ? recruiterCity.trim()
-            : role === 'placement_officer'
-            ? placementCity.trim()
-            : city.trim(),
-        pincode:
-          role === 'recruiter'
-            ? recruiterPincode.trim()
-            : role === 'placement_officer'
-            ? placementPincode.trim()
-            : pincode.trim(),
-        address:
-          role === 'recruiter'
-            ? recruiterAddress.trim()
-            : role === 'placement_officer'
-            ? placementAddress.trim()
-            : address.trim(),
-        rollNumber: rollNumber.trim(),
-        // Recruiter specific fields
-        designation:
-          role === 'recruiter'
-            ? recruiterDesignation
-            : role === 'placement_officer'
-            ? placementDesignation
-            : '',
-        phone:
-          role === 'recruiter'
-            ? recruiterPhone.trim()
-            : role === 'placement_officer'
-            ? placementPhone.trim()
-            : '',
-        website:
-          role === 'recruiter'
-            ? companyWebsite.trim()
-            : role === 'placement_officer'
-            ? collegeWebsite.trim()
-            : '',
-        officialEmail: email.trim().toLowerCase(),
-        registrationNumber: companyRegistrationNumber.trim(),
-        industry: companyIndustry,
-        companySize: companySize,
-        hiringDomains: recruiterHiringDomains.trim(),
-        // Placement Officer specific fields
-        collegeCode: collegeCode.trim(),
-        institutionType: institutionType,
-        employeeId: placementEmployeeId.trim(),
-      });
+      const regResult = await register(
+        {
+          role,
+          fullName: fullName.trim(),
+          email: email.trim().toLowerCase(),
+          password,
+          avatar: userPhoto,
+          // Student fields
+          collegeName: role === 'placement_officer' ? placementCollegeName.trim() : collegeName.trim(),
+          department: role === 'placement_officer' ? placementDepartment.trim() : department,
+          companyName: companyName.trim(),
+          targetRole: finalTargetRole,
+          dob,
+          yearOfPassing,
+          degree,
+          cgpa: cgpa.trim(),
+          country:
+            role === 'recruiter'
+              ? recruiterCountry
+              : role === 'placement_officer'
+              ? placementCountry
+              : country,
+          state:
+            role === 'recruiter'
+              ? recruiterState.trim()
+              : role === 'placement_officer'
+              ? placementState.trim()
+              : state.trim(),
+          district:
+            role === 'recruiter'
+              ? recruiterDistrict.trim()
+              : role === 'placement_officer'
+              ? placementDistrict.trim()
+              : district.trim(),
+          city:
+            role === 'recruiter'
+              ? recruiterCity.trim()
+              : role === 'placement_officer'
+              ? placementCity.trim()
+              : city.trim(),
+          pincode:
+            role === 'recruiter'
+              ? recruiterPincode.trim()
+              : role === 'placement_officer'
+              ? placementPincode.trim()
+              : pincode.trim(),
+          address:
+            role === 'recruiter'
+              ? recruiterAddress.trim()
+              : role === 'placement_officer'
+              ? placementAddress.trim()
+              : address.trim(),
+          rollNumber: rollNumber.trim(),
+          // Recruiter specific fields
+          designation:
+            role === 'recruiter'
+              ? recruiterDesignation
+              : role === 'placement_officer'
+              ? placementDesignation
+              : '',
+          phone:
+            role === 'recruiter'
+              ? recruiterPhone.trim()
+              : role === 'placement_officer'
+              ? placementPhone.trim()
+              : '',
+          website:
+            role === 'recruiter'
+              ? companyWebsite.trim()
+              : role === 'placement_officer'
+              ? collegeWebsite.trim()
+              : '',
+          officialEmail: email.trim().toLowerCase(),
+          registrationNumber: companyRegistrationNumber.trim(),
+          industry: companyIndustry,
+          companySize: companySize,
+          hiringDomains: recruiterHiringDomains.trim(),
+          // Placement Officer specific fields
+          collegeCode: collegeCode.trim(),
+          institutionType: institutionType,
+          employeeId: placementEmployeeId.trim(),
+        },
+        { autoLogin: false }
+      );
+
+      if (!regResult || regResult.success !== true || !regResult.user) {
+        setError('Unable to connect to the server. Please try again.');
+        return;
+      }
 
       if (isRestricted) {
-        setSuccessMsg('Account created successfully! Note: Dashboard access is currently restricted.');
+        setSuccessMsg('Account created successfully. Please sign in.');
         setTimeout(() => {
           navigate('/login?restricted=true', {
             state: {
@@ -472,29 +480,25 @@ export const Register = () => {
                 'Login access is temporarily unavailable. We are working on improvements. Please try again later.',
             },
           });
-        }, 1200);
+        }, 900);
         return;
       }
 
-      setSuccessMsg('Account created successfully! Welcome to SkillProof AI.');
+      setSuccessMsg('Account created successfully. Please sign in.');
 
       setTimeout(() => {
-        if (role === 'student') {
-          navigate('/student/home');
-        } else if (role === 'recruiter') {
-          navigate('/recruiter/dashboard');
-        } else if (role === 'placement_officer') {
-          navigate('/placement/dashboard');
-        } else {
-          navigate('/');
-        }
-      }, 500);
+        navigate('/login', {
+          state: {
+            successMessage: 'Account created successfully. Please sign in.',
+          },
+        });
+      }, 700);
     } catch (err) {
       const serverMsg = err.response?.data?.message;
-      if (serverMsg) {
+      if (!err.response || err.response.status >= 500) {
+        setError(serverMsg || 'Unable to connect to the server. Please try again.');
+      } else if (serverMsg) {
         setError(serverMsg);
-      } else if (!err.response) {
-        setError('Cannot reach SkillProof AI server API. Please check your connection and try again.');
       } else {
         setError('Failed to create account. Please check your information and try again.');
       }

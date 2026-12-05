@@ -81,7 +81,7 @@ export const AuthProvider = ({ children }) => {
     }
 
     const res = await api.post('/auth/login', { email, password });
-    if (res.data.success) {
+    if (res.data && res.data.success === true && res.data.token && res.data.user) {
       localStorage.setItem('token', res.data.token);
       skipNextInitRef.current = true;
       setToken(res.data.token);
@@ -99,38 +99,45 @@ export const AuthProvider = ({ children }) => {
       }
       return res.data;
     } else {
-      const err = new Error(res.data.message || RESTRICTION_MESSAGE);
-      err.response = { data: { message: res.data.message || RESTRICTION_MESSAGE } };
+      const msg = res.data?.message || 'Unable to connect to the server. Please try again.';
+      const err = new Error(msg);
+      err.response = { data: { message: msg } };
       throw err;
     }
   };
 
-  const register = async (userData) => {
+  const register = async (userData, options = { autoLogin: true }) => {
     const res = await api.post('/auth/register', userData);
-    if (res.data.success) {
-      // If restricted, do not persist token to prevent unauthorized dashboard navigation
-      if (!isRestricted && res.data.token) {
-        localStorage.setItem('token', res.data.token);
-        skipNextInitRef.current = true;
-        setToken(res.data.token);
-        setUser(res.data.user);
-        try {
-          const meRes = await api.get('/auth/me');
-          if (meRes.data.success) {
-            setUser(meRes.data.user);
-            setProfile(meRes.data.profile);
-          }
-        } catch (e) {
-          // Ignored
-        }
-      }
-      return res.data;
+    if (!res.data || res.data.success !== true || !res.data.user) {
+      const msg = res.data?.message || 'Unable to connect to the server. Please try again.';
+      const err = new Error(msg);
+      err.response = { data: { message: msg } };
+      throw err;
     }
+
+    // Only auto-persist session if explicitly requested and dashboards are unrestricted
+    if (options?.autoLogin !== false && !isRestricted && res.data.token) {
+      localStorage.setItem('token', res.data.token);
+      skipNextInitRef.current = true;
+      setToken(res.data.token);
+      setUser(res.data.user);
+      try {
+        const meRes = await api.get('/auth/me');
+        if (meRes.data.success) {
+          setUser(meRes.data.user);
+          setProfile(meRes.data.profile);
+        }
+      } catch (e) {
+        // Ignored
+      }
+    }
+
+    return res.data;
   };
 
   const adminLogin = async (email, password) => {
     const res = await api.post('/admin/auth/login', { email, password });
-    if (res.data.success) {
+    if (res.data && res.data.success === true && res.data.token && res.data.user) {
       localStorage.setItem('token', res.data.token);
       skipNextInitRef.current = true;
       setToken(res.data.token);

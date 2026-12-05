@@ -16,7 +16,7 @@ if (!process.env.JWT_SECRET) {
 
 let PORT = parseInt(process.env.PORT, 10) || 5000;
 
-// Connect to MongoDB
+// Connect to MongoDB on startup
 connectDB();
 
 function startServer(portToTry) {
@@ -38,9 +38,13 @@ function startServer(portToTry) {
   return server;
 }
 
-const server = startServer(PORT);
+if (!process.env.VERCEL && require.main === module) {
+  startServer(PORT);
+}
 
 // Handle unhandled promise rejections
 process.on('unhandledRejection', (err) => {
   console.error(`[Unhandled Rejection Error]: ${err.message}`);
 });
+
+module.exports = app;

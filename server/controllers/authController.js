@@ -23,6 +23,7 @@ const {
 } = require('../services/emailService');
 const { isDashboardRestricted, RESTRICTION_MESSAGE } = require('../config/restriction');
 const { logSecurityEvent } = require('../services/auditService');
+const connectDB = require('../config/db');
 
 // Generate JWT token helper
 const generateToken = (id, email, role) => {
@@ -193,22 +194,64 @@ const register = async (req, res, next) => {
     }
 
     const normalizedEmail = email.trim().toLowerCase();
+    const trimmedRollNumber = typeof rollNumber === 'string' ? rollNumber.trim() : '';
+    const trimmedEmployeeId = typeof employeeId === 'string' ? employeeId.trim() : '';
 
-    // 1. Check duplicate user
+    // Ensure any pending DB connection completes (serverless cold-start safety)
     if (mongoose.connection.readyState !== 1) {
-      const existingUser = (fallbackUsers || []).find((u) => u.email.toLowerCase() === normalizedEmail);
-      if (existingUser) {
+      await connectDB();
+    }
+
+    const requiresPrimaryDb = Boolean(process.env.VERCEL || (process.env.NODE_ENV === 'production' && process.env.MONGODB_URI));
+    if (mongoose.connection.readyState !== 1 && requiresPrimaryDb) {
+      return res.status(503).json({
+        success: false,
+        message: 'Unable to connect to the server. Please try again.',
+      });
+    }
+
+    // 1. Check duplicate user (email or User ID / rollNumber / employeeId)
+    if (mongoose.connection.readyState !== 1) {
+      const existingUser = (fallbackUsers || []).find((u) => (u.email || '').toLowerCase() === normalizedEmail);
+      const duplicateRoll =
+        role === 'student' &&
+        trimmedRollNumber &&
+        Object.values(fallbackStudentProfiles || {}).some(
+          (sp) => sp.rollNumber && sp.rollNumber.trim().toLowerCase() === trimmedRollNumber.toLowerCase()
+        );
+      const duplicateEmp =
+        role === 'placement_officer' &&
+        trimmedEmployeeId &&
+        Object.values(fallbackPlacementProfiles || {}).some(
+          (pp) => pp.employeeId && pp.employeeId.trim().toLowerCase() === trimmedEmployeeId.toLowerCase()
+        );
+
+      if (existingUser || duplicateRoll || duplicateEmp) {
         return res.status(400).json({
           success: false,
-          message: 'An account with this email address already exists.',
+          message: 'An account with this email or User ID already exists.',
         });
       }
     } else {
       const existingUser = await User.findOne({ email: normalizedEmail });
-      if (existingUser) {
+      let duplicateUserId = false;
+      if (!existingUser && role === 'student' && trimmedRollNumber) {
+        const sp = await StudentProfile.findOne({
+          rollNumber: new RegExp(`^${trimmedRollNumber.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`, 'i'),
+        });
+        duplicateUserId = Boolean(sp);
+      }
+      if (!existingUser && role === 'placement_officer' && trimmedEmployeeId) {
+        const pp = await PlacementOfficerProfile.findOne({
+          employeeId: new RegExp(`^${trimmedEmployeeId.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`, 'i'),
+        });
+        duplicateUserId = Boolean(pp);
+      }
+
+      if (existingUser || duplicateUserId) {
         return res.status(400).json({
           success: false,
-          message: 'An account with this email address already exists.',
+          message: 'An account with this email or User ID already exists.',
         });
       }
     }
@@ -239,7 +282,7 @@ const register = async (req, res, next) => {
         fallbackStudentProfiles[userId] = {
           _id: new mongoose.Types.ObjectId().toString(),
           user: userId,
-          rollNumber: rollNumber || `2026${Date.now().toString().slice(-4)}`,
+          rollNumber: trimmedRollNumber || `2026${Date.now().toString().slice(-4)}`,
           collegeName: collegeName || 'National Institute of Technology',
           degree: degree || 'B.Tech',
           department: department || 'Computer Science & Engineering',
@@ -331,7 +374,7 @@ const register = async (req, res, next) => {
           institutionType: institutionType || 'Autonomous Engineering Institute',
           designation: designation || 'Head of Training & Placement',
           department: department || 'Central Placement Office',
-          employeeId: employeeId || '',
+          employeeId: trimmedEmployeeId,
           phone: phone || '+91 98765 43210',
           website: website || '',
           officialEmail: officialEmail || normalizedEmail,
@@ -344,12 +387,26 @@ const register = async (req, res, next) => {
         };
       }
 
-      saveStore();
+      const persisted = saveStore();
+      if (!persisted) {
+        const idx = fallbackUsers.findIndex((u) => u._id === userId);
+        if (idx !== -1) fallbackUsers.splice(idx, 1);
+        delete fallbackStudentProfiles[userId];
+        delete fallbackPassports[userId];
+        delete fallbackRecruiterProfiles[userId];
+        delete fallbackPlacementProfiles[userId];
+        return res.status(503).json({
+          success: false,
+          message: 'Unable to connect to the server. Please try again.',
+        });
+      }
+
       consumeVerifiedEmail(normalizedEmail);
 
       const token = generateToken(newMockUser._id, newMockUser.email, newMockUser.role);
       return res.status(201).json({
         success: true,
+        message: 'Account created successfully. Please sign in.',
         token,
         user: {
           id: newMockUser._id,
@@ -363,16 +420,7 @@ const register = async (req, res, next) => {
       });
     }
 
-    // Check if user exists
-    const existingUser = await User.findOne({ email: normalizedEmail });
-    if (existingUser) {
-      return res.status(400).json({
-        success: false,
-        message: 'An account with this email address already exists.',
-      });
-    }
-
-    // Create user
+    // Create user in MongoDB and rollback if profile initialization fails
     const user = await User.create({
       email: normalizedEmail,
       password,
@@ -382,91 +430,96 @@ const register = async (req, res, next) => {
       isEmailVerified: true,
     });
 
-    // Create role-specific profile
-    if (role === 'student') {
-      await StudentProfile.create({
-        user: user._id,
-        rollNumber: rollNumber || `2026${Date.now().toString().slice(-4)}`,
-        collegeName: collegeName || 'National Institute of Technology',
-        degree: degree || 'B.Tech',
-        department: department || 'Computer Science & Engineering',
-        batch: yearOfPassing || batch || '2026',
-        cgpa: cgpa || '8.5',
-        dob: dob || '',
-        country: country || 'India',
-        state: state || '',
-        district: district || '',
-        city: city || '',
-        pincode: pincode || '',
-        address: address || '',
-        avatar: avatar || '',
-        targetRole: targetRole || 'Full Stack Developer',
-      });
+    try {
+      // Create role-specific profile
+      if (role === 'student') {
+        await StudentProfile.create({
+          user: user._id,
+          rollNumber: trimmedRollNumber || `2026${Date.now().toString().slice(-4)}`,
+          collegeName: collegeName || 'National Institute of Technology',
+          degree: degree || 'B.Tech',
+          department: department || 'Computer Science & Engineering',
+          batch: yearOfPassing || batch || '2026',
+          cgpa: cgpa || '8.5',
+          dob: dob || '',
+          country: country || 'India',
+          state: state || '',
+          district: district || '',
+          city: city || '',
+          pincode: pincode || '',
+          address: address || '',
+          avatar: avatar || '',
+          targetRole: targetRole || 'Full Stack Developer',
+        });
 
-      await SkillPassport.create({
-        student: user._id,
-        skills: [
-          {
-            skillName: 'JavaScript',
-            normalizedName: 'javascript',
-            category: 'Languages',
-            status: 'claimed',
-            proficiency: 'Intermediate',
-            statusReason: 'Claimed during onboarding registration.',
-          },
-          {
-            skillName: 'React',
-            normalizedName: 'react',
-            category: 'Frontend',
-            status: 'claimed',
-            proficiency: 'Intermediate',
-            statusReason: 'Claimed during onboarding registration.',
-          },
-        ],
-        jobReadinessIndex: 45,
-        readinessTier: 'Developing',
-      });
-    } else if (role === 'recruiter') {
-      await RecruiterProfile.create({
-        user: user._id,
-        companyName: companyName || `${fullName}'s Organization`,
-        officialEmail: officialEmail || normalizedEmail,
-        website: website || '',
-        registrationNumber: registrationNumber || '',
-        industry: industry || 'Information Technology & Software Services',
-        companySize: companySize || '51-200',
-        designation: designation || 'Senior HR Manager',
-        phone: phone || '',
-        location: city ? `${city}, ${state ? state + ', ' : ''}India` : 'Bangalore, India',
-        country: country || 'India',
-        state: state || '',
-        district: district || '',
-        city: city || '',
-        pincode: pincode || '',
-        address: address || '',
-        hiringDomains: hiringDomains || 'Full Stack & Cloud Systems',
-        verificationStatus: 'pending',
-        verificationStep: 1,
-      });
-    } else if (role === 'placement_officer') {
-      await PlacementOfficerProfile.create({
-        user: user._id,
-        collegeName: collegeName || 'National Institute of Technology',
-        collegeCode: collegeCode || '',
-        institutionType: institutionType || 'Autonomous Engineering Institute',
-        designation: designation || 'Head of Training & Placement',
-        department: department || 'Central Placement Office',
-        employeeId: employeeId || '',
-        phone: phone || '+91 98765 43210',
-        website: website || '',
-        officialEmail: officialEmail || normalizedEmail,
-        country: country || 'India',
-        state: state || '',
-        district: district || '',
-        city: city || '',
-        pincode: pincode || '',
-        address: address || '',
-      });
+        await SkillPassport.create({
+          student: user._id,
+          skills: [
+            {
+              skillName: 'JavaScript',
+              normalizedName: 'javascript',
+              category: 'Languages',
+              status: 'claimed',
+              proficiency: 'Intermediate',
+              statusReason: 'Claimed during onboarding registration.',
+            },
+            {
+              skillName: 'React',
+              normalizedName: 'react',
+              category: 'Frontend',
+              status: 'claimed',
+              proficiency: 'Intermediate',
+              statusReason: 'Claimed during onboarding registration.',
+            },
+          ],
+          jobReadinessIndex: 45,
+          readinessTier: 'Developing',
+        });
+      } else if (role === 'recruiter') {
+        await RecruiterProfile.create({
+          user: user._id,
+          companyName: companyName || `${fullName}'s Organization`,
+          officialEmail: officialEmail || normalizedEmail,
+          website: website || '',
+          registrationNumber: registrationNumber || '',
+          industry: industry || 'Information Technology & Software Services',
+          companySize: companySize || '51-200',
+          designation: designation || 'Senior HR Manager',
+          phone: phone || '',
+          location: city ? `${city}, ${state ? state + ', ' : ''}India` : 'Bangalore, India',
+          country: country || 'India',
+          state: state || '',
+          district: district || '',
+          city: city || '',
+          pincode: pincode || '',
+          address: address || '',
+          hiringDomains: hiringDomains || 'Full Stack & Cloud Systems',
+          verificationStatus: 'pending',
+          verificationStep: 1,
+        });
+      } else if (role === 'placement_officer') {
+        await PlacementOfficerProfile.create({
+          user: user._id,
+          collegeName: collegeName || 'National Institute of Technology',
+          collegeCode: collegeCode || '',
+          institutionType: institutionType || 'Autonomous Engineering Institute',
+          designation: designation || 'Head of Training & Placement',
+          department: department || 'Central Placement Office',
+          employeeId: trimmedEmployeeId,
+          phone: phone || '+91 98765 43210',
+          website: website || '',
+          officialEmail: officialEmail || normalizedEmail,
+          country: country || 'India',
+          state: state || '',
+          district: district || '',
+          city: city || '',
+          pincode: pincode || '',
+          address: address || '',
+        });
+      }
+    } catch (profileError) {
+      await User.findByIdAndDelete(user._id).catch(() => {});
+      throw profileError;
     }
 
     consumeVerifiedEmail(normalizedEmail);
@@ -474,6 +527,7 @@ const register = async (req, res, next) => {
 
     res.status(201).json({
       success: true,
+      message: 'Account created successfully. Please sign in.',
       token,
       user: {
         id: user._id,
@@ -513,6 +567,18 @@ const login = async (req, res, next) => {
         success: false,
         restricted: true,
         message: RESTRICTION_MESSAGE,
+      });
+    }
+
+    if (mongoose.connection.readyState !== 1) {
+      await connectDB();
+    }
+
+    const requiresPrimaryDb = Boolean(process.env.VERCEL || (process.env.NODE_ENV === 'production' && process.env.MONGODB_URI));
+    if (mongoose.connection.readyState !== 1 && requiresPrimaryDb) {
+      return res.status(503).json({
+        success: false,
+        message: 'Unable to connect to the server. Please try again.',
       });
     }
 

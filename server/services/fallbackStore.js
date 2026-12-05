@@ -729,8 +729,10 @@ function saveStore() {
   try {
     ensureDirExists(dataDir);
     fs.writeFileSync(dataFilePath, JSON.stringify(store, null, 2), 'utf8');
+    return true;
   } catch (err) {
     console.error('[FallbackStore Save Error]:', err.message);
+    return false;
   }
 }
 

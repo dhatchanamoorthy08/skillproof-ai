@@ -14,6 +14,7 @@ const resumeRoutes = require('./routes/resumeRoutes');
 const adminRoutes = require('./routes/adminRoutes');
 const errorHandler = require('./middleware/errorHandler');
 const sanitizeInput = require('./middleware/sanitize');
+const connectDB = require('./config/db');
 
 const app = express();
 
@@ -154,6 +155,17 @@ app.get(['/api', '/api/v1', '/api/v1/'], (req, res) => {
     },
     webAppUrl: '/',
   });
+});
+
+// Ensure MongoDB connection initialization finishes before handling API routes (serverless cold-start safety)
+app.use('/api/v1', async (req, res, next) => {
+  if (req.path === '/health') return next();
+  try {
+    await connectDB();
+  } catch (err) {
+    // Fallback / controller persistence guards handle unavailable DB states
+  }
+  next();
 });
 
 // Mount versioned REST API routes

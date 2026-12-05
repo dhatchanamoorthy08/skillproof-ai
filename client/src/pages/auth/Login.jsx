@@ -8,6 +8,7 @@ import {
   Mail,
   Lock,
   ShieldAlert,
+  CheckCircle2,
 } from 'lucide-react';
 import { useAuth, RESTRICTION_MESSAGE } from '../../context/AuthContext';
 
@@ -16,6 +17,7 @@ export const Login = () => {
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
+  const [successMsg, setSuccessMsg] = useState('');
   const [loading, setLoading] = useState(false);
 
   const { login, isRestricted } = useAuth();
@@ -28,9 +30,12 @@ export const Login = () => {
     setPassword('');
   }, []);
 
-  // If redirected from a protected URL attempt, immediately display the restriction message
+  // Display redirect restriction or post-registration success message if provided
   useEffect(() => {
     const searchParams = new URLSearchParams(location.search);
+    if (location.state?.successMessage) {
+      setSuccessMsg(location.state.successMessage);
+    }
     if (location.state?.message) {
       setError(location.state.message);
     } else if (searchParams.get('restricted') === 'true') {
@@ -41,6 +46,7 @@ export const Login = () => {
   const handleLogin = async (e) => {
     e.preventDefault();
     setError('');
+    setSuccessMsg('');
 
     if (isRestricted) {
       setError(RESTRICTION_MESSAGE);
@@ -71,12 +77,10 @@ export const Login = () => {
       }
     } catch (err) {
       const serverMsg = err.response?.data?.message;
-      if (serverMsg) {
+      if (!err.response || err.response.status >= 500) {
+        setError(serverMsg || 'Unable to connect to the server. Please try again.');
+      } else if (serverMsg) {
         setError(serverMsg);
-      } else if (!err.response) {
-        setError(
-          'Cannot reach SkillProof backend API. Please check your network connection or try again in a few moments.'
-        );
       } else {
         setError(err.message || RESTRICTION_MESSAGE);
       }
@@ -120,6 +124,29 @@ export const Login = () => {
             Sign in to access your SkillProof AI platform
           </p>
         </div>
+
+        {/* Success Notification */}
+        {successMsg && (
+          <div
+            style={{
+              padding: '0.9rem 1rem',
+              borderRadius: 'var(--radius-md)',
+              backgroundColor: '#ECFDF5',
+              border: '1px solid #A7F3D0',
+              color: '#065F46',
+              fontSize: '0.85rem',
+              display: 'flex',
+              alignItems: 'flex-start',
+              gap: '0.6rem',
+              marginBottom: '1.5rem',
+              fontWeight: 500,
+              lineHeight: 1.45,
+            }}
+          >
+            <CheckCircle2 size={18} color="#059669" style={{ flexShrink: 0, marginTop: '2px' }} />
+            <span>{successMsg}</span>
+          </div>
+        )}
 
         {/* Alert Banner */}
         {error && (
